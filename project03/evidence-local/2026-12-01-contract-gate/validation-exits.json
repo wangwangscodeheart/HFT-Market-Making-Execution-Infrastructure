@@ -1,0 +1,190 @@
+[
+    {
+        "label":  "2026-12-01-contract-debug-01-verify",
+        "arguments":  [
+                          "project03/scripts/verify-run.cjs",
+                          "2026-12-01-contract-debug-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:07.2398840Z",
+        "finished_utc":  "2026-12-01T09:02:07.3798986Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-debug-01-verify.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-debug-01-evidence-controls",
+        "arguments":  [
+                          "project03/scripts/check-evidence.cjs",
+                          "2026-12-01-contract-debug-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:07.3993417Z",
+        "finished_utc":  "2026-12-01T09:02:07.4965717Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-debug-01-evidence-controls.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-debug-01-core-diagnostics",
+        "arguments":  [
+                          "project03/scripts/check-core-benchmark.cjs",
+                          "2026-12-01-contract-debug-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:07.4965717Z",
+        "finished_utc":  "2026-12-01T09:02:07.6021690Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-debug-01-core-diagnostics.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-debug-01-funds-diagnostic",
+        "arguments":  [
+                          "project03/scripts/check-funds-benchmark.cjs",
+                          "2026-12-01-contract-debug-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:07.6031699Z",
+        "finished_utc":  "2026-12-01T09:02:07.7024299Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-debug-01-funds-diagnostic.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-debug-01-contract-map",
+        "arguments":  [
+                          "project03/scripts/m1a-contract-gate.cjs",
+                          "2026-12-01-contract-debug-01",
+                          "--output",
+                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-01-contract-gate\\2026-12-01-contract-debug-01-contracts.json"
+                      ],
+        "started_utc":  "2026-12-01T09:02:07.7034278Z",
+        "finished_utc":  "2026-12-01T09:02:07.8099527Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-debug-01-contract-map.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-debug-01-contract-controls",
+        "arguments":  [
+                          "project03/scripts/check-m1a-contract-gate.cjs",
+                          "2026-12-01-contract-debug-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:07.8099527Z",
+        "finished_utc":  "2026-12-01T09:02:07.9678343Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-debug-01-contract-controls.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-debug-01-refuse-overwrite",
+        "arguments":  [
+                          "project03/scripts/m1a-contract-gate.cjs",
+                          "2026-12-01-contract-debug-01",
+                          "--output",
+                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-01-contract-gate\\2026-12-01-contract-debug-01-contracts.json"
+                      ],
+        "started_utc":  "2026-12-01T09:02:08.0724484Z",
+        "finished_utc":  "2026-12-01T09:02:08.2374336Z",
+        "expected_exit":  1,
+        "actual_exit":  1,
+        "output":  "2026-12-01-contract-debug-01-refuse-overwrite.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-release-01-verify",
+        "arguments":  [
+                          "project03/scripts/verify-run.cjs",
+                          "2026-12-01-contract-release-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:08.2394337Z",
+        "finished_utc":  "2026-12-01T09:02:08.3575608Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-release-01-verify.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-release-01-evidence-controls",
+        "arguments":  [
+                          "project03/scripts/check-evidence.cjs",
+                          "2026-12-01-contract-release-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:08.3575608Z",
+        "finished_utc":  "2026-12-01T09:02:08.4460966Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-release-01-evidence-controls.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-release-01-core-diagnostics",
+        "arguments":  [
+                          "project03/scripts/check-core-benchmark.cjs",
+                          "2026-12-01-contract-release-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:08.4460966Z",
+        "finished_utc":  "2026-12-01T09:02:08.5331559Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-release-01-core-diagnostics.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-release-01-funds-diagnostic",
+        "arguments":  [
+                          "project03/scripts/check-funds-benchmark.cjs",
+                          "2026-12-01-contract-release-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:08.5341549Z",
+        "finished_utc":  "2026-12-01T09:02:08.6143119Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-release-01-funds-diagnostic.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-release-01-contract-map",
+        "arguments":  [
+                          "project03/scripts/m1a-contract-gate.cjs",
+                          "2026-12-01-contract-release-01",
+                          "--output",
+                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-01-contract-gate\\2026-12-01-contract-release-01-contracts.json"
+                      ],
+        "started_utc":  "2026-12-01T09:02:08.6153098Z",
+        "finished_utc":  "2026-12-01T09:02:08.7048850Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-release-01-contract-map.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-release-01-contract-controls",
+        "arguments":  [
+                          "project03/scripts/check-m1a-contract-gate.cjs",
+                          "2026-12-01-contract-release-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:08.7058842Z",
+        "finished_utc":  "2026-12-01T09:02:08.8552732Z",
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "output":  "2026-12-01-contract-release-01-contract-controls.txt"
+    },
+    {
+        "label":  "2026-12-01-contract-release-01-refuse-overwrite",
+        "arguments":  [
+                          "project03/scripts/m1a-contract-gate.cjs",
+                          "2026-12-01-contract-release-01",
+                          "--output",
+                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-01-contract-gate\\2026-12-01-contract-release-01-contracts.json"
+                      ],
+        "started_utc":  "2026-12-01T09:02:08.8911240Z",
+        "finished_utc":  "2026-12-01T09:02:09.0241702Z",
+        "expected_exit":  1,
+        "actual_exit":  1,
+        "output":  "2026-12-01-contract-release-01-refuse-overwrite.txt"
+    },
+    {
+        "label":  "reject-stale-Nov30-run",
+        "arguments":  [
+                          "project03/scripts/m1a-contract-gate.cjs",
+                          "2026-11-30-resume-release-01"
+                      ],
+        "started_utc":  "2026-12-01T09:02:09.0251729Z",
+        "finished_utc":  "2026-12-01T09:02:09.1663556Z",
+        "expected_exit":  1,
+        "actual_exit":  1,
+        "output":  "reject-stale-Nov30-run.txt"
+    }
+]

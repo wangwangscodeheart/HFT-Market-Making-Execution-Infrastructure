@@ -1,0 +1,176 @@
+{
+  "schema": "p03.m1a-contract-map.v1",
+  "scope": "local_m1a_business_and_value_contracts",
+  "formal_acceptance": "not_claimed",
+  "external_validation": "not_claimed",
+  "contracts": [
+    {
+      "id": "A01", "level": "local_business",
+      "sources": ["include/p03/types.hpp", "src/types.cpp", "include/p03/reference_data.hpp", "src/reference_data.cpp", "src/core.cpp"],
+      "tests": ["A01_identity_types_and_exhaustion", "A01_dates_validate_gregorian", "A01_calendar_night_mapping_and_breaks", "A01_bad_calendar_configuration_rejected", "A01_contract_tick_quantity_and_day_rules", "A01_unsupported_real_profile_cannot_boot", "A01_checked_arithmetic_boundaries", "A01_actual_core_tick_and_quantity_step_reject", "IDENTITY_exchange_qualifies_contract_without_case_guessing", "IDENTITY_distinct_core_scopes_do_not_share_orders_positions_or_dedup", "IDENTITY_foreign_trade_never_books_or_releases_resources", "IDENTITY_foreign_intent_is_rejected_without_consuming_order_ID", "IDENTITY_scope_boot_preserves_single_RB_contract_boundary", "BOUNDARY_future_capabilities_never_return_success"],
+      "claim": "Strong IDs, exhaustion, explicit Gregorian/session/tick/quantity rules and account/exchange/instrument/day/position-epoch isolation are exercised on real local classes.",
+      "limits": "Local rb_FIXTURE and explicit calendar only; no actual listed-contract/calendar or CTP identity mapping verification; identity isolation is not a multi-contract runtime."
+    },
+    {
+      "id": "A04", "level": "local_business",
+      "sources": ["include/p03/core.hpp", "src/core.cpp", "src/risk.cpp", "src/funds.cpp", "src/positions.cpp"],
+      "tests": ["A04_quantity_failure_has_no_order_or_reservation", "A04_insufficient_close_rollback", "A04_insufficient_funds_rolls_back_candidate_and_ID", "A04_capacity_failure_preserves_existing_state", "A04_exception_seam_has_strong_transaction_rollback", "A04_ID_exhaustion_does_not_leave_half_order", "TRANSACTION_failed_standard_fill_does_not_leave_ghost_dedup_or_position", "TRANSACTION_failed_terminal_does_not_release_resources_until_retry", "TRANSACTION_duplicate_does_not_consume_next_commit_failure_seam", "TRANSACTION_aggregated_checks_keep_populated_ledger_unchanged_on_commit_failure"],
+      "claim": "Candidate failure does not partially commit orders, business IDs, position freezes, economic dedup or funds; retry applies economic facts once.",
+      "limits": "Memory business transaction, not a disk transaction; ingress/core sequence, command ID and last_time are not all rolled back. Test commit seams are not real bad_alloc injection."
+    },
+    {
+      "id": "A05", "level": "local_business",
+      "sources": ["include/p03/risk.hpp", "src/risk.cpp", "src/core.cpp"],
+      "tests": ["A05_worst_case_interval_is_one_to_five", "A05_opposite_quote_cannot_net_away_limit", "RISK_stale_mark_rate_limit_and_gross_limit", "RISK_crossing_pending_cancel_and_unknown_orders_still_blocked", "RISK_reinstated_close_freeze_reports_deficit_without_losing_trade", "RISK_economic_close_deficit_is_retained_not_clamped", "RISK_resource_aggregation_matches_per_order_scan_with_normal_and_exception_fills"],
+      "claim": "Worst-case [1,5], gross limits, pending/unknown orders, preserved economic deficits and normal/exception resource aggregation are tested.",
+      "limits": "Local single-account single-contract integer model; not real broker margin/risk or multi-account aggregation. Independent scan covers constructed states only."
+    },
+    {
+      "id": "A06", "level": "local_business",
+      "sources": ["include/p03/positions.hpp", "src/positions.cpp", "src/core.cpp"],
+      "tests": ["P01_six_position_effects", "P01_anchor_is_not_mutated_by_booking", "P01_invalid_side_offset_and_bucket_fail_without_mutation", "A06_P01_six_effects_through_actual_core", "A06_P01_close_freezes_compete_per_bucket"],
+      "claim": "Six open/close effects update four position buckets, with per-bucket freeze competition, immutable anchor and rejected invalid effects.",
+      "limits": "The actual class is PositionLedger; local results do not verify CTP position mapping or complete trading-day recovery."
+    },
+    {
+      "id": "A07", "level": "local_business",
+      "sources": ["src/core.cpp", "src/oms.cpp", "src/ledger.cpp", "src/risk.cpp"],
+      "tests": ["O03_A07_cancel_exact_and_late_trade_release_only_one", "OMS_cancel_success_without_F_does_not_release", "OMS_cancel_reject_does_not_reject_order", "O08_no_exact_terminal_holds_V_and_H"],
+      "claim": "Q=3 cancellation with F=2 releases only L=1; late unique trade consumes suspense once; cancel response alone does not release risk.",
+      "limits": "Local trusted evidence profile only, not proof of real vendor terminal-quantity or cancel-response semantics."
+    },
+    {
+      "id": "A08", "level": "local_business",
+      "sources": ["src/core.cpp", "src/oms.cpp", "src/ledger.cpp"],
+      "tests": ["O05_query_push_share_economic_dedup", "O06_same_key_changed_payload_preserves_original", "O06_same_key_changed_side_or_offset_preserves_economic_original", "O07_A08_overfill_entire_trade_to_X_and_dedup"],
+      "claim": "Shared economic identity is applied once across channels; conflicting payload preserves the original; over-Q economic trade is retained in X.",
+      "limits": "Trade identity scope belongs to a fixture profile; real exchange/CTP uniqueness and replay coverage remain unverified."
+    },
+    {
+      "id": "O01", "level": "local_business",
+      "sources": ["src/core.cpp", "src/oms.cpp"],
+      "tests": ["O01_untrusted_negative_and_over_Q_do_not_promote_R", "O01_identity_scope_is_checked_before_evidence"],
+      "claim": "Unverified, negative, over-Q and wrong-scope cumulative evidence does not create trusted R or book a trade; invalid critical facts halt conservatively.",
+      "limits": "Only explicitly allowed local evidence origins are covered; real cumulative evidence policies are not established."
+    },
+    {
+      "id": "O02", "level": "local_business",
+      "sources": ["src/core.cpp", "src/oms.cpp", "src/positions.cpp", "src/funds.cpp"],
+      "tests": ["O02_all_720_cumulative_trade_orderings", "O02_R_greater_and_B_greater_are_not_conflicts"],
+      "claim": "720 permutations of three unique trades, two lower bounds and a filled terminal exercise real Core with per-step independently tracked fixture quantities.",
+      "limits": "Finite Q=3 fixture permutations, not arbitrary concurrency, vendor order guarantees or a proof covering every possible business input."
+    },
+    {
+      "id": "O03", "level": "local_business",
+      "sources": ["src/core.cpp", "src/oms.cpp", "src/funds.cpp"],
+      "tests": ["O03_A07_cancel_exact_and_late_trade_release_only_one"],
+      "claim": "The Q=3, B=1, F=2 cancel example preserves H=1 and releases L=1; the late trade is booked once without a second resource release.",
+      "limits": "A fixed local order lifecycle, not a real counterparty acceptance or terminal evidence certification."
+    },
+    {
+      "id": "O04", "level": "local_business",
+      "sources": ["src/core.cpp", "src/oms.cpp", "src/ledger.cpp", "src/risk.cpp"],
+      "tests": ["O04_F_less_than_B_keeps_booked_facts_and_halts", "O04_F_less_than_R_without_booked_trade_preserves_suspense_and_halts", "O04_late_trade_after_reject_restores_conservative_hold", "O04_late_trade_after_NotSent_books_once_without_releasing_unknown_risk", "O04_terminal_exact_contradiction_cannot_release_twice"],
+      "claim": "F below booked or trusted cumulative quantities conflicts; late valid facts after Rejected/NotSent are retained once and conservative resources are restored.",
+      "limits": "These tests cover local evidence conflicts, not reliable external proof that an order was never sent, nor a complete crash/unknown-send recovery path."
+    },
+    {
+      "id": "O05", "level": "local_business",
+      "sources": ["src/core.cpp", "src/ledger.cpp"],
+      "tests": ["O05_query_push_share_economic_dedup", "O05_identical_economic_content_with_different_trade_id_is_distinct"],
+      "claim": "Query and push with the same economic key are one trade; equal price/quantity with distinct economic trade IDs remain distinct facts.",
+      "limits": "Channel independence does not establish external TradeID scope, complete historical query coverage or transport exactly-once delivery."
+    },
+    {
+      "id": "O06", "level": "local_business",
+      "sources": ["src/core.cpp", "src/ledger.cpp", "src/oms.cpp"],
+      "tests": ["O06_same_key_changed_payload_preserves_original", "O06_same_key_changed_side_or_offset_preserves_economic_original"],
+      "claim": "Changed quantity, price, order association, side or offset under one economic key conflicts and preserves the original trade and booked position.",
+      "limits": "This is local normalized payload comparison; it does not validate all external encodings, SDK mappings or malformed input variants."
+    },
+    {
+      "id": "O07", "level": "local_business",
+      "sources": ["src/core.cpp", "src/ledger.cpp", "src/risk.cpp"],
+      "tests": ["O07_A08_overfill_entire_trade_to_X_and_dedup"],
+      "claim": "The complete over-Q trade is preserved in the exception ledger, counted in conservative risk, and deduplicated across query/push.",
+      "limits": "A bounded local excess-execution case; no real venue incident, post-crash exception replay or full recovery certification is claimed."
+    },
+    {
+      "id": "O08", "level": "local_business",
+      "sources": ["src/oms.cpp", "src/core.cpp", "src/risk.cpp"],
+      "tests": ["O08_no_exact_terminal_holds_V_and_H", "OMS_cancel_success_without_F_does_not_release"],
+      "claim": "Terminal evidence without exact F preserves V and H; a cancel request response alone cannot free all residual resources.",
+      "limits": "The local proof model does not establish which real vendor fields qualify as final exact quantities or no-future-execution evidence."
+    },
+    {
+      "id": "O09", "level": "local_business",
+      "sources": ["src/oms.cpp", "src/core.cpp"],
+      "tests": ["O09_comparable_newer_regression_conflicts", "O09_older_smaller_and_distinct_epoch_do_not_regress", "O09_equal_version_changed_quantity_conflicts"],
+      "claim": "Comparable newer regression and equal-version disagreement conflict; older lower observations and distinct epochs do not reduce R.",
+      "limits": "Comparable sequence semantics are explicitly declared fixture evidence, not inferred from timestamps or an unverified external feed."
+    },
+    {
+      "id": "P01", "level": "local_business",
+      "sources": ["include/p03/positions.hpp", "src/positions.cpp", "src/core.cpp"],
+      "tests": ["P01_six_position_effects", "P01_anchor_is_not_mutated_by_booking", "P01_invalid_side_offset_and_bucket_fail_without_mutation", "A06_P01_six_effects_through_actual_core", "A06_P01_close_freezes_compete_per_bucket"],
+      "claim": "Six position effects and per-bucket freeze competition are exercised through PositionLedger and actual Core transactions.",
+      "limits": "Fixture semantics only; a local available-close calculation is not proof that an external counterparty will accept the close order."
+    },
+    {
+      "id": "P02", "level": "local_business",
+      "sources": ["src/positions.cpp", "src/core.cpp"],
+      "tests": ["P02_external_and_settlement_never_overwrite_buckets", "P02_real_position_mapping_remains_blocked"],
+      "claim": "Local position/settlement observations do not overwrite the business anchor or buckets; unconfigured external origin and unknown aggregate shape stay blocked.",
+      "limits": "External position mapping is not verified; there is no actual CTP four-bucket, settlement or full account-equity validation."
+    },
+    {
+      "id": "P03", "level": "local_business",
+      "sources": ["include/p03/core.hpp", "src/core.cpp", "src/positions.cpp"],
+      "tests": ["P03_cross_day_freeze_stays_old_epoch_and_late_trade_books_once", "P03_clean_boundary_still_requires_new_anchor_evidence"],
+      "claim": "Unresolved old-day CloseToday preserves epoch/offset/freezes and books a late fact once; even a clean boundary waits for new anchor evidence.",
+      "limits": "Safety blocking and old-day semantics only; no DayAnchor publication, complete coverage proof, qualified recovery or gate reactivation."
+    },
+    {
+      "id": "P04", "level": "local_business",
+      "sources": ["include/p03/funds.hpp", "src/funds.cpp", "src/risk.cpp", "src/core.cpp"],
+      "tests": ["P04_full_and_partial_proven_coverage_subtract_only_difference", "P04_local_cap_is_independent_of_external_available", "P04_duplicate_or_excess_coverage_rejected_atomically", "P04_core_insufficient_external_budget_rejects_atomic_reservation", "P04_one_external_deduction_cannot_cover_two_resources", "P04_P06_coverage_lookup_matches_nested_reference_after_resource_changes", "P04_coverage_replacement_failure_preserves_resources_and_view"],
+      "claim": "Li-Ci difference, independent local cap and unique external deduction assignment are checked; failed resource/coverage replacement is atomic and view matches a nested reference.",
+      "limits": "LocalFixture, p03.fixture.v1 and FIXTURE_UNIT only; fixture Ci is not proof of real query common watermarks, funds scope or complete external coverage."
+    },
+    {
+      "id": "P05", "level": "local_business",
+      "sources": ["src/funds.cpp", "src/core.cpp"],
+      "tests": ["P05_unknown_and_excluded_coverage_are_zero", "P05_untrusted_and_wrong_anchor_cannot_activate_coverage", "P05_wrong_currency_and_unbounded_query_window_rejected", "FUNDS_invalid_coverage_status_cannot_activate_money"],
+      "claim": "Unknown/Excluded Ci is zero; untrusted origin, wrong anchor/currency, reversed query interval and invalid coverage status cannot activate funds coverage.",
+      "limits": "Local validation and conservative deductions, not verification of actual query timing, exchange rates, account cash or sufficient real-world coverage."
+    },
+    {
+      "id": "P06", "level": "local_business",
+      "sources": ["src/funds.cpp", "src/risk.cpp", "src/core.cpp"],
+      "tests": ["P06_transfer_keeps_one_resource_and_no_fabricated_money", "P06_post_anchor_fees_are_not_covered_by_margin_proof", "P06_cancel_release_does_not_credit_external_available", "FUNDS_duplicate_resource_transfer_cannot_double_proof", "P04_P06_coverage_lookup_matches_nested_reference_after_resource_changes"],
+      "claim": "Order-to-position resource transfer does not duplicate coverage or fabricate funds; margin proof cannot cover fees; release does not increase external_available.",
+      "limits": "Explicit model, not real margin/fees/equity accounting; some cancel-release checks directly replace FundsLedger resources rather than proving a full counterparty settlement chain."
+    },
+    {
+      "id": "J_TYPES", "level": "value_shape_only",
+      "sources": ["include/p03/journal_facts.hpp"],
+      "tests": ["JOURNAL_TYPES_identity_and_counter_domains_are_distinct", "JOURNAL_TYPES_batch_boundaries_reject_holes_overlap_and_wrap", "JOURNAL_TYPES_adjacent_batches_require_same_writer_and_contiguous_ranges", "JOURNAL_TYPES_live_prefixes_enforce_all_ordering_relations", "JOURNAL_TYPES_ack_reference_requires_exact_batch_end_and_writer", "JOURNAL_TYPES_exhausted_batch_numbers_cannot_wrap_to_a_new_batch"],
+      "claim": "Value types enforce identity domains, supplied adjacent batch shapes, ack<=durable<=written<=produced and exact supplied batch-end references.",
+      "limits": "Not a known-boundary index, real Writer, write/fsync/ack state machine or send qualification; does not mark J01-J07 runtime contracts passed."
+    },
+    {
+      "id": "K_TYPES", "level": "value_shape_only",
+      "sources": ["include/p03/dispatch_facts.hpp", "include/p03/order_command_facts.hpp"],
+      "tests": ["DISPATCH_FACTS_authorization_domains_are_distinct_and_same_instance", "DISPATCH_FACTS_missing_scope_prefix_epoch_or_expiry_cannot_form_valid_facts", "DISPATCH_FACTS_permit_names_all_five_states_without_running_a_gate", "COMMAND_FACTS_intent_must_match_authorized_scope_and_preserve_vendor_unknown", "COMMAND_FACTS_vendor_reference_requires_session_and_profile_not_invented_CTP_mapping", "STRATEGY_command_description_requires_same_owner_as_authorization"],
+      "claim": "Authorization/permit identities, scope, epoch, prefix, expiry and intent/strategy ownership have explicit shapes; vendor references require declared session/profile.",
+      "limits": "Copyable facts are not executable capabilities; no real durable authorization or SDK call is proved. Existing local gate tests are a separate partial M1C scope, not full K01-K07 acceptance."
+    },
+    {
+      "id": "Q_TYPES", "level": "value_shape_only",
+      "sources": ["include/p03/recovery_facts.hpp"],
+      "tests": ["RECOVERY_FACTS_unknown_boundary_and_missing_items_are_not_hidden", "RECOVERY_FACTS_wrong_run_account_query_session_or_generation_cannot_correlate", "RECOVERY_FACTS_explicit_and_whole_account_scopes_are_not_interchangeable", "RECOVERY_FACTS_scope_kind_day_and_trade_identity_are_explicit", "RECOVERY_FACTS_page_mismatch_and_unbounded_metadata_are_rejected"],
+      "claim": "Recovery value facts preserve unknown boundaries/missing items and validate bounded scope/page/query/run/account/source-session/recovery/loss correlation.",
+      "limits": "Valid shape is not sufficient coverage, executed query, durable RecoveryCertificate or qualified reset; does not mark Q01-Q09 recovery contracts passed."
+    }
+  ]
+}

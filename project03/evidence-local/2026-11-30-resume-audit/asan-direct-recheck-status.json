@@ -1,0 +1,44 @@
+﻿[
+    {
+        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-11-30-resume-audit\\asan-build\\p03_tests.exe",
+        "sha256":  "71cd678ecf9cd3a444419ffcb9683a39d998bcd3b78d70250b70cb2c49410e6d",
+        "command":  [
+                        "cmd.exe",
+                        "/d",
+                        "/c",
+                        "call \"D:\\新言的vs2022\\Common7\\Tools\\VsDevCmd.bat\" -no_logo -arch=x64 -host_arch=x64 \u0026\u0026 \"D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-11-30-resume-audit\\asan-build\\p03_tests.exe\""
+                    ],
+        "started_utc":  "2026-11-30T06:21:10.6185559Z",
+        "finished_utc":  "2026-11-30T06:21:14.4181664Z",
+        "exit_code":  0,
+        "output":  "asan-direct-recheck-p03_tests.txt"
+    },
+    {
+        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-11-30-resume-audit\\asan-build\\p03_m1a_demo.exe",
+        "sha256":  "b42e6695590626e21ab3a06eb991305dd7eb28e1df100edadbd483b307201971",
+        "command":  [
+                        "cmd.exe",
+                        "/d",
+                        "/c",
+                        "call \"D:\\新言的vs2022\\Common7\\Tools\\VsDevCmd.bat\" -no_logo -arch=x64 -host_arch=x64 \u0026\u0026 \"D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-11-30-resume-audit\\asan-build\\p03_m1a_demo.exe\""
+                    ],
+        "started_utc":  "2026-11-30T06:21:15.3259344Z",
+        "finished_utc":  "2026-11-30T06:21:19.3177109Z",
+        "exit_code":  0,
+        "output":  "asan-direct-recheck-p03_m1a_demo.txt"
+    },
+    {
+        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-11-30-resume-audit\\asan-build\\p03_localsim_demo.exe",
+        "sha256":  "7607888121f73103d74e9da0a4aba80a5229f87c8f268f35abdf3f0b5e73bc94",
+        "command":  [
+                        "cmd.exe",
+                        "/d",
+                        "/c",
+                        "call \"D:\\新言的vs2022\\Common7\\Tools\\VsDevCmd.bat\" -no_logo -arch=x64 -host_arch=x64 \u0026\u0026 \"D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-11-30-resume-audit\\asan-build\\p03_localsim_demo.exe\""
+                    ],
+        "started_utc":  "2026-11-30T06:21:19.4469911Z",
+        "finished_utc":  "2026-11-30T06:21:23.9121077Z",
+        "exit_code":  0,
+        "output":  "asan-direct-recheck-p03_localsim_demo.txt"
+    }
+]

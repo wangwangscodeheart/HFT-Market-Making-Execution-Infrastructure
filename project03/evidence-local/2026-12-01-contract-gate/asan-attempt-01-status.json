@@ -1,0 +1,11 @@
+{
+  "schema": "p03.manual-asan-bootstrap-failure.v1",
+  "state": "failed_before_configure",
+  "outer_powershell_exit_code": 1,
+  "observed_error": "cmd.exe: The system cannot find the path specified",
+  "inference": "Windows PowerShell 5 reads the UTF-8 no-BOM helper as the local code page; its hardcoded non-ASCII VS path is unsafe. The real VsDevCmd.bat was separately confirmed to exist.",
+  "source_helper": "run-asan.ps1",
+  "source_manifest": "asan-source-manifest.json",
+  "compiled_or_tested": false,
+  "resolution": "Preserve this attempt; use a new helper with UTF-8-decoded vswhere output, new build/log/status paths and explicit exit capture. No business defect or ASan pass is inferred."
+}

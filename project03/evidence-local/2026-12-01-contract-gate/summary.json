@@ -1,0 +1,67 @@
+{
+    "schema":  "p03.contract-work-package.v1",
+    "sealed_utc":  "2026-12-01T09:06:42.3014830Z",
+    "user_date_timezone":  "2026-12-01 Asia/Tokyo",
+    "head":  "30f7765bc296e6371f1a55674ac974afc72c2010",
+    "business_source_changes":  0,
+    "tracked_changes":  [
+                            "project03/README.md",
+                            "project03/tests/oms_tests.cpp"
+                        ],
+    "documentation_hashes":  [
+                                 {
+                                     "path":  "project03/README.md",
+                                     "sha256":  "4d749040d36d6cad01403df1956c3732ca20b9271fa1c0e4b231dfad17617807"
+                                 },
+                                 {
+                                     "path":  "project03/docs/M1A_CONTRACT_EVIDENCE_2026-12-01.md",
+                                     "sha256":  "732618d97a7f70e1ca3480e51d0fc6680245824fed93992c0482a4ce82b118a7"
+                                 }
+                             ],
+    "runs":  [
+                 {
+                     "run":  "2026-12-01-contract-debug-01",
+                     "configuration":  "Debug",
+                     "source_manifest_sha256":  "613453608eba42ce1fdaa91be698b70d945fdd8cc32d7db2d2d004086250280c",
+                     "source_files":  115,
+                     "artifact_hashes_verified":  40,
+                     "cases":  345,
+                     "assertions":  93924,
+                     "contracts":  24,
+                     "linked_unique_tests":  93,
+                     "linked_test_assertions":  90014,
+                     "formal_acceptance":  "not_claimed",
+                     "external_validation":  "not_claimed"
+                 },
+                 {
+                     "run":  "2026-12-01-contract-release-01",
+                     "configuration":  "Release",
+                     "source_manifest_sha256":  "613453608eba42ce1fdaa91be698b70d945fdd8cc32d7db2d2d004086250280c",
+                     "source_files":  115,
+                     "artifact_hashes_verified":  40,
+                     "cases":  345,
+                     "assertions":  93924,
+                     "contracts":  24,
+                     "linked_unique_tests":  93,
+                     "linked_test_assertions":  90014,
+                     "formal_acceptance":  "not_claimed",
+                     "external_validation":  "not_claimed"
+                 }
+             ],
+    "validation_commands":  15,
+    "negative_contract_controls_each_run":  34,
+    "asan_state":  "passed MSVC address-only, source unchanged, CTest345/345 and aggregate345/93924, full command exit0",
+    "asan_compile_flags_verified":  65,
+    "failed_attempt":  "Initial ASan path bootstrap failure preserved; not a business test or ASan pass",
+    "historical_Nov30_checksum_files_reverified":  30,
+    "functional_outputs":  "14 primary + 2 demo logs; 3 runs; 48 hashes identical",
+    "boundaries":  [
+                       "No formal user acceptance",
+                       "No external CTP/SimNow validation",
+                       "No new Linux/UBSan/LSan/TSan results",
+                       "No formal performance result; builds overlapped",
+                       "No business feature/runtime/Writer/Bridge implementation",
+                       "No commit or push"
+                   ],
+    "checksum_scope":  "Nonrecursive files in this directory except checksums.sha256; build tree excluded. Debug/Release40 artifacts independently verified."
+}

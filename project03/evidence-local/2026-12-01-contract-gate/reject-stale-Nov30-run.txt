@@ -1,0 +1,11 @@
+﻿node.exe : FAIL: Source file set changed
+At D:\HFT Market Making & Execution Infrastructure\project03\evidence-local\2026-12-01-contract-gate\run-validations.ps
+1:13 char:23
++     $contractCaptured=& $contractNode @arguments 2>&1
++                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAIL: Source file set changed:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+112 !== 115
+

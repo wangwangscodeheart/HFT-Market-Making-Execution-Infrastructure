@@ -1,0 +1,82 @@
+﻿[
+    {
+        "run":  "2026-11-30-resume-debug-01",
+        "command":  [
+                        "C:\\Program Files\\Tuanjie\\Tuanjie AI\\Tuanjie Cowork\\cli\\bin\\win32-x64\\node.exe",
+                        "project03/scripts/verify-run.cjs",
+                        "2026-11-30-resume-debug-01"
+                    ],
+        "exit_code":  0,
+        "output":  "2026-11-30-resume-debug-01-verify-run.txt"
+    },
+    {
+        "run":  "2026-11-30-resume-debug-01",
+        "command":  [
+                        "C:\\Program Files\\Tuanjie\\Tuanjie AI\\Tuanjie Cowork\\cli\\bin\\win32-x64\\node.exe",
+                        "project03/scripts/check-evidence.cjs",
+                        "2026-11-30-resume-debug-01"
+                    ],
+        "exit_code":  0,
+        "output":  "2026-11-30-resume-debug-01-check-evidence.txt"
+    },
+    {
+        "run":  "2026-11-30-resume-debug-01",
+        "command":  [
+                        "C:\\Program Files\\Tuanjie\\Tuanjie AI\\Tuanjie Cowork\\cli\\bin\\win32-x64\\node.exe",
+                        "project03/scripts/check-core-benchmark.cjs",
+                        "2026-11-30-resume-debug-01"
+                    ],
+        "exit_code":  0,
+        "output":  "2026-11-30-resume-debug-01-check-core-benchmark.txt"
+    },
+    {
+        "run":  "2026-11-30-resume-debug-01",
+        "command":  [
+                        "C:\\Program Files\\Tuanjie\\Tuanjie AI\\Tuanjie Cowork\\cli\\bin\\win32-x64\\node.exe",
+                        "project03/scripts/check-funds-benchmark.cjs",
+                        "2026-11-30-resume-debug-01"
+                    ],
+        "exit_code":  0,
+        "output":  "2026-11-30-resume-debug-01-check-funds-benchmark.txt"
+    },
+    {
+        "run":  "2026-11-30-resume-release-01",
+        "command":  [
+                        "C:\\Program Files\\Tuanjie\\Tuanjie AI\\Tuanjie Cowork\\cli\\bin\\win32-x64\\node.exe",
+                        "project03/scripts/verify-run.cjs",
+                        "2026-11-30-resume-release-01"
+                    ],
+        "exit_code":  0,
+        "output":  "2026-11-30-resume-release-01-verify-run.txt"
+    },
+    {
+        "run":  "2026-11-30-resume-release-01",
+        "command":  [
+                        "C:\\Program Files\\Tuanjie\\Tuanjie AI\\Tuanjie Cowork\\cli\\bin\\win32-x64\\node.exe",
+                        "project03/scripts/check-evidence.cjs",
+                        "2026-11-30-resume-release-01"
+                    ],
+        "exit_code":  0,
+        "output":  "2026-11-30-resume-release-01-check-evidence.txt"
+    },
+    {
+        "run":  "2026-11-30-resume-release-01",
+        "command":  [
+                        "C:\\Program Files\\Tuanjie\\Tuanjie AI\\Tuanjie Cowork\\cli\\bin\\win32-x64\\node.exe",
+                        "project03/scripts/check-core-benchmark.cjs",
+                        "2026-11-30-resume-release-01"
+                    ],
+        "exit_code":  0,
+        "output":  "2026-11-30-resume-release-01-check-core-benchmark.txt"
+    },
+    {
+        "run":  "2026-11-30-resume-release-01",
+        "command":  [
+                        "C:\\Program Files\\Tuanjie\\Tuanjie AI\\Tuanjie Cowork\\cli\\bin\\win32-x64\\node.exe",
+                        "project03/scripts/check-funds-benchmark.cjs",
+                        "2026-11-30-resume-release-01"
+                    ],
+        "exit_code":  0,
+        "output":  "2026-11-30-resume-release-01-check-funds-benchmark.txt"
+    }
+]

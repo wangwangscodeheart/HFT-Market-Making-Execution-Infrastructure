@@ -1,0 +1,18 @@
+{
+    "schema":  "p03.manual-asan-run.v1",
+    "started_utc":  "2026-12-01T09:00:19.7070846Z",
+    "finished_utc":  "2026-12-01T09:01:31.0333371Z",
+    "exit_code":  0,
+    "command":  "call \"D:\\新言的vs2022\\Common7\\Tools\\VsDevCmd.bat\" -no_logo -arch=x64 -host_arch=x64 \u0026\u0026 chcp 65001 \u0026\u0026 cmake -S project03 -B \"project03/evidence-local/2026-12-01-contract-gate/asan-v2-build\" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=ON -DP03_SANITIZE=OFF \"-DCMAKE_CXX_FLAGS=/fsanitize=address /Zi\" -DCMAKE_EXE_LINKER_FLAGS=/INCREMENTAL:NO \u0026\u0026 cmake --build \"project03/evidence-local/2026-12-01-contract-gate/asan-v2-build\" --parallel 2 \u0026\u0026 ctest --test-dir \"project03/evidence-local/2026-12-01-contract-gate/asan-v2-build\" --output-on-failure --output-junit \"D:/HFT Market Making \u0026 Execution Infrastructure/project03/evidence-local/2026-12-01-contract-gate/asan-v2-junit.xml\" \u0026\u0026 \"project03/evidence-local/2026-12-01-contract-gate/asan-v2-build/p03_tests.exe\" \u0026\u0026 \"project03/evidence-local/2026-12-01-contract-gate/asan-v2-build/p03_m1a_demo.exe\" \u0026\u0026 \"project03/evidence-local/2026-12-01-contract-gate/asan-v2-build/p03_localsim_demo.exe\"",
+    "source_unchanged":  true,
+    "configuration":  "RelWithDebInfo",
+    "sanitizers":  [
+                       "MSVC AddressSanitizer"
+                   ],
+    "not_claimed":  [
+                        "UBSan",
+                        "TSan",
+                        "LSan",
+                        "formal performance"
+                    ]
+}

@@ -1,0 +1,1 @@
+﻿PASS: 24 scoped contracts; 345 tests / 93924 checks; source/registry/aggregate/per-case CTest match. No formal acceptance claimed.

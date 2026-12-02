@@ -1,1 +1,9 @@
 /archive-parts/*.part filter=lfs diff=lfs merge=lfs -text
+# Preserve newly published evidence bytes; checksums refer to these exact files.
+/project03/evidence-local/2026-11-25-resume-audit/** -text
+/project03/evidence-local/2026-11-30-resume-audit/** -text
+/project03/evidence-local/2026-11-30-resume-debug-01/** -text
+/project03/evidence-local/2026-11-30-resume-release-01/** -text
+/project03/evidence-local/2026-12-01-contract-gate/** -text
+/project03/evidence-local/2026-12-01-contract-debug-01/** -text
+/project03/evidence-local/2026-12-01-contract-release-01/** -text

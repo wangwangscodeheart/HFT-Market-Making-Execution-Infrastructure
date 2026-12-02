@@ -1,0 +1,9 @@
+﻿node.exe : FAIL: EEXIST: file already exists, open 'D:\HFT Market Making & Execution Infrastructure\project03\evidence-
+local\2026-12-01-contract-gate\2026-12-01-contract-release-01-contracts.json'
+At D:\HFT Market Making & Execution Infrastructure\project03\evidence-local\2026-12-01-contract-gate\run-validations.ps
+1:13 char:23
++     $contractCaptured=& $contractNode @arguments 2>&1
++                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAIL: EEXIST: f...contracts.json':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

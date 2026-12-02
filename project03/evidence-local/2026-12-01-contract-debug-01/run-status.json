@@ -1,0 +1,190 @@
+{
+    "schema":  "p03.build-run.v2",
+    "run":  "2026-12-01-contract-debug-01",
+    "configuration":  "Debug",
+    "mode":  "business",
+    "state":  "completed",
+    "started_utc":  "2026-12-01T08:59:08.1816451Z",
+    "finished_utc":  "2026-12-01T09:01:01.8911627Z",
+    "exit_code":  0,
+    "source_manifest_sha256":  "613453608eba42ce1fdaa91be698b70d945fdd8cc32d7db2d2d004086250280c",
+    "source_archive":  "source",
+    "artifacts":  [
+                      {
+                          "path":  "toolchain.json",
+                          "sha256":  "35c705e9a435e0a323c9369a8998cbeec004c0dca5e340429c7d3fc8bfb17edd"
+                      },
+                      {
+                          "path":  "run.cmd",
+                          "sha256":  "441878cce05f14c4a2142c81d70980df740c0e21f581d37e284cf9219d15bef3"
+                      },
+                      {
+                          "path":  "configure.log",
+                          "sha256":  "d248a5cff3538975a2f614548c51b6865aefc651c8e72ed565e8337b3a9b1aac"
+                      },
+                      {
+                          "path":  "build.log",
+                          "sha256":  "47e8f0c70d4688429c3a10be5f0ac7d89ece8992c89f289b50e3517cc1fbb9d3"
+                      },
+                      {
+                          "path":  "ctest.log",
+                          "sha256":  "a15084f2cf4e18368b74bebba7bb5ceef35ceadc7f0bb10375d8a89e099ea784"
+                      },
+                      {
+                          "path":  "ctest-junit.xml",
+                          "sha256":  "22dd77f15cd996da4dbc67c02d442b433abe2942954f304328270ed0612836a0"
+                      },
+                      {
+                          "path":  "test-list.log",
+                          "sha256":  "90e4a530abd500fd35b933ead391ef25d6ff6f2f3c7555844f26ef2f6840c05d"
+                      },
+                      {
+                          "path":  "tests.log",
+                          "sha256":  "a38e0cab4c72da3277349c9c4e769662f79d02aa5bf7b1e196e6e56d44446967"
+                      },
+                      {
+                          "path":  "runner-negative.log",
+                          "sha256":  "1deace34f838a42cf3f3ff4a1d82da17719e9c0e7303308f25b0f09b5381f03b"
+                      },
+                      {
+                          "path":  "unknown-case-negative.log",
+                          "sha256":  "539012cb689eab9899c2fac62db8505f8243852ffdbd98fbffd092209733a408"
+                      },
+                      {
+                          "path":  "negative-controls.json",
+                          "sha256":  "bbc6a5e75d606ccf6fd3baae5b293f0fdee2033df25e0e033b0d595cac67f79b"
+                      },
+                      {
+                          "path":  "demo.log",
+                          "sha256":  "dd38adb1efc1d17b03f465686f2ec0bc961c46116e50d158c3d1cb8e71affa3a"
+                      },
+                      {
+                          "path":  "normal-demo.log",
+                          "sha256":  "ed34bb22be435bac99981423f937387f164f7f65f5caf0a417d02ae3786cbd8e"
+                      },
+                      {
+                          "path":  "snapshot.json",
+                          "sha256":  "72f3535add506183ec310b4299c42545510cecad37f84049b873588cdda0da25"
+                      },
+                      {
+                          "path":  "normal-snapshot.json",
+                          "sha256":  "6b4aebf36e22ac7a2a26d2fa521e5cde9658944f04289205fd030954a6373acf"
+                      },
+                      {
+                          "path":  "build/p03_tests.exe",
+                          "sha256":  "764870623bf8f1cce67328f935bd528295637a50178a9cccbadab0fb49b579cf"
+                      },
+                      {
+                          "path":  "build/p03_m1a_demo.exe",
+                          "sha256":  "02f2edafd21f7a5111ff69a09d1bc43885921eb6b6b7bfcfc6f9ddbdb6583935"
+                      },
+                      {
+                          "path":  "build/p03_export_snapshot.exe",
+                          "sha256":  "b727c6119f274728e51b86a1b8dee252d57d62b83c8fa23a85d890a12f94df0d"
+                      },
+                      {
+                          "path":  "build/CMakeCache.txt",
+                          "sha256":  "94e2f6ae80d8851398a3b261ffe67a838e609de33d1748106dde64f45eee28ad"
+                      },
+                      {
+                          "path":  "local-sim-demo.log",
+                          "sha256":  "bea5c790351b7875682a7195377592554967a005f37bce7f3341b6879a145835"
+                      },
+                      {
+                          "path":  "build/p03_localsim_demo.exe",
+                          "sha256":  "d709e1e827979c698c1c661a21ffba2fe670056c687c11545f1420b8e2440536"
+                      },
+                      {
+                          "path":  "local-replay.json",
+                          "sha256":  "52d0864c00d4132b6c1eaf9dea91b6670c4c3d6bfb54293090ba4f52dc0a7af4"
+                      },
+                      {
+                          "path":  "build/p03_export_local_replay.exe",
+                          "sha256":  "39fb3c80d4b035a5ca804e382ed6546078bbb971152497b0d7392d10ec823566"
+                      },
+                      {
+                          "path":  "query-first-replay.json",
+                          "sha256":  "3a2c7f47685f87f1b0f1945d2474c0388991e08defd7ba7c684de4a68d8c2334"
+                      },
+                      {
+                          "path":  "quote-runner.json",
+                          "sha256":  "3a3357f3d70080ecfe0d15a5e154e7865e568f590edb970557e8397cc5004b38"
+                      },
+                      {
+                          "path":  "build/p03_export_quote_runner.exe",
+                          "sha256":  "be0aec9991e3fb13888d79a588529f527fdbe6c0f52954b042e276839469a98c"
+                      },
+                      {
+                          "path":  "quote-expiry.json",
+                          "sha256":  "4f2c48f98eec8178c6aaebaa9f92b9033ce8912b7755b371fdc4afd04c854325"
+                      },
+                      {
+                          "path":  "quote-query-gap.json",
+                          "sha256":  "e896f070ce130585a3aa5af54087ab7a75daeaacd0999b21dd8be83125256eac"
+                      },
+                      {
+                          "path":  "quote-retry.json",
+                          "sha256":  "f53d2688c55e80ea2147066b4c78fd7b03c6e4810e61fde873ad022ca5626a81"
+                      },
+                      {
+                          "path":  "quote-overflow.json",
+                          "sha256":  "e58e0c91d4183b682a58aa0801a26b209478d157ce127154ca4a583cfc3fcce3"
+                      },
+                      {
+                          "path":  "quote-cleanup.json",
+                          "sha256":  "a0db10d56d5e6087b36113930899f41831e8c47d4932d6710bce153b714625ad"
+                      },
+                      {
+                          "path":  "quote-late-fill.json",
+                          "sha256":  "78c5c9a04bd2eaa505085b30d1b732f266d0291f9831288bb952c9d2a08ed825"
+                      },
+                      {
+                          "path":  "quote-inventory.json",
+                          "sha256":  "e51391fa206e13b4da628527ce7a5ee26734d8cf85b4ff0d20b03610a8ab61b3"
+                      },
+                      {
+                          "path":  "quote-feed.json",
+                          "sha256":  "9676a9740452b1bde4cfad5b96af24a1ad7089c141a9d7679e3844e1d3a3f21c"
+                      },
+                      {
+                          "path":  "core-step-benchmark.json",
+                          "sha256":  "e19d4312dc55b15a5af9d955906fe40643bd409b2be8132739137b25506c0e49"
+                      },
+                      {
+                          "path":  "build/p03_core_step_benchmark.exe",
+                          "sha256":  "c2353d2f06a5b72bc879c0e40fb84e4d32265bd4470c62a81b53fddb8ae8508d"
+                      },
+                      {
+                          "path":  "core-state-benchmark.json",
+                          "sha256":  "932d66b1bb2408b46ded5084fb9d1ffcbc860a72fd36de36cbba32cb91b8d481"
+                      },
+                      {
+                          "path":  "build/p03_core_state_benchmark.exe",
+                          "sha256":  "8152190dc35a47594a19552834cfb1097991c476827741ce8235657d0953e02b"
+                      },
+                      {
+                          "path":  "funds-view-benchmark.json",
+                          "sha256":  "38b7c4ee011647115fa1d4d2db412c126f8a15effc2a29a48361a6cd816bb892"
+                      },
+                      {
+                          "path":  "build/p03_funds_view_benchmark.exe",
+                          "sha256":  "4d230091458376dc30bd4bc3b55cce13f3fb90f9d4e0c389f6cd632a91a2145f"
+                      }
+                  ],
+    "component_scope":  "m1b-local-replay-slice3",
+    "query_first_replay":  true,
+    "quote_runner_export":  true,
+    "quote_expiry_export":  true,
+    "quote_query_gap_export":  true,
+    "quote_retry_export":  true,
+    "quote_overflow_export":  true,
+    "quote_cleanup_export":  true,
+    "quote_late_fill_export":  true,
+    "quote_inventory_export":  true,
+    "quote_feed_export":  true,
+    "ui_source_seal":  true,
+    "core_step_benchmark":  true,
+    "core_state_benchmark":  true,
+    "funds_view_benchmark":  true,
+    "ui_manifest_sha256":  "6a9a2021640fea8b6c6f15eee39e5e873585a95abc6430d7e1282b8e6ec3f286"
+}
