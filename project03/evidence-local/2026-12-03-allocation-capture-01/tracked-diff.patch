@@ -1,0 +1,30 @@
+diff --git a/project03/CMakeLists.txt b/project03/CMakeLists.txt
+index afc65ee..978f1fb 100644
+--- a/project03/CMakeLists.txt
++++ b/project03/CMakeLists.txt
+@@ -41,6 +41,12 @@ add_executable(p03_core_step_benchmark diagnostics/core_step_benchmark.cpp)
+ target_link_libraries(p03_core_step_benchmark PRIVATE p03_core)
+ add_executable(p03_core_state_benchmark diagnostics/core_state_benchmark.cpp)
+ target_link_libraries(p03_core_state_benchmark PRIVATE p03_core)
++add_executable(p03_core_path_benchmark diagnostics/core_path_benchmark.cpp)
++target_link_libraries(p03_core_path_benchmark PRIVATE p03_core)
++# Allocation interception belongs only to this diagnostic executable, never p03_core.
++add_executable(p03_core_allocation_probe diagnostics/core_allocation_probe.cpp
++    diagnostics/allocation_meter.cpp diagnostics/allocation_meter_selftest.cpp)
++target_link_libraries(p03_core_allocation_probe PRIVATE p03_core Threads::Threads)
+ add_executable(p03_funds_view_benchmark diagnostics/funds_view_benchmark.cpp)
+ target_link_libraries(p03_funds_view_benchmark PRIVATE p03_core)
+ 
+diff --git a/project03/README.md b/project03/README.md
+index 38c6200..7426577 100644
+--- a/project03/README.md
++++ b/project03/README.md
+@@ -6,6 +6,8 @@
+ 
+ 当前依据：[恢复审计与 18 模块矩阵](docs/ENGINEERING_RECOVERY_AUDIT_2026-11-30.md)、[本轮契约映射/覆盖与复现](docs/M1A_CONTRACT_EVIDENCE_2026-12-01.md)、[性能基线建设方案](docs/PERFORMANCE_BASELINE_PLAN_2026-11-30.md)。最新 MSVC Debug / Release / ASan 各 345/345，聚合各 93,924 次检查；24 条限定契约映射与 34 个证据负控通过，不等于正式用户验收。业务核心与正式架构保持不变。
+ 
++2026-12-02 增量：[CoreLoop 分路径基线第一切片](docs/CORE_PATH_BASELINE_2026-12-02.md)增加 40 档完整 step 测量、50 项数据负控及五个独立 Release 进程的 40,000 个原始样本。轮间抖动和低样本尾部限制明确保留；没有完整吞吐/分配/队列/持久化性能或优化收益结论。本轮新的完整回归为 Debug/Release，未新增 Sanitizer 结果。
++
+ 以下直到文末保留的是**初始 M1A 候选说明**，其中“没有 LocalSim/线程/Benchmark”等描述是当时范围，不是现行模块清单；原候选 Linux/Sanitizer 记录也不是当前源码的新验证。不要按这段历史说明覆盖上面的最新证据。
+ 
+ ---

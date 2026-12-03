@@ -1,0 +1,20 @@
+{
+    "schema":  "p03.capture-rejection-controls.v1",
+    "passed":  true,
+    "successful_capture_files_unchanged":  56,
+    "rejected_debug_directory_absent":  true,
+    "records":  [
+                    {
+                        "label":  "existing-directory",
+                        "exit_code":  1,
+                        "expected_message":  "Output directory exists",
+                        "message_matched":  true
+                    },
+                    {
+                        "label":  "debug-not-performance",
+                        "exit_code":  1,
+                        "expected_message":  "Completed Release build required",
+                        "message_matched":  true
+                    }
+                ]
+}

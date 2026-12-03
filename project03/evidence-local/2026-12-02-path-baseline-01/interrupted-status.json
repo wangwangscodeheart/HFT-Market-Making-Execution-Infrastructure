@@ -1,0 +1,12 @@
+{
+  "schema": "p03.core-path-capture-interruption.v1",
+  "state": "interrupted_before_measurement",
+  "original_status_preserved": "capture-status.json remains started; no final exit or benchmark results claimed",
+  "observed_stage": "Generated flags and tracked-diff.patch saved; provenance serialization had not returned; no node-version, source-before or benchmark output files existed",
+  "cause": "Windows PowerShell 5 Get-Content string ETS properties include PSDrive/PSProvider; ConvertTo-Json -Depth 12 traversed that provider graph",
+  "diagnostic": "The owned capture process had approximately 242 CPU seconds and 573407232 bytes working set. Get-Content lines exposed provider properties; File.ReadAllLines strings exposed Length only",
+  "action": "Stopped only PID 36108 after verifying its command line matched this capture. No user application was stopped, no files deleted or replaced",
+  "resolution": "Use plain .NET File.ReadAllLines for metadata, fresh build-run names and a new capture directory",
+  "performance_samples": 0,
+  "passed": false
+}

@@ -7,3 +7,13 @@
 /project03/evidence-local/2026-12-01-contract-gate/** -text
 /project03/evidence-local/2026-12-01-contract-debug-01/** -text
 /project03/evidence-local/2026-12-01-contract-release-01/** -text
+# Preserve published latency/allocation evidence and original checksum bytes.
+/project03/evidence-local/2026-12-02-path-baseline-01/** -text
+/project03/evidence-local/2026-12-02-path-baseline-02/** -text
+/project03/evidence-local/2026-12-02-path-verification-02/** -text
+/project03/evidence-local/2026-12-02-path-debug-02/** -text
+/project03/evidence-local/2026-12-02-path-release-02/** -text
+/project03/evidence-local/2026-12-03-allocation-capture-01/** -text
+/project03/evidence-local/2026-12-03-allocation-verification-01/** -text
+/project03/evidence-local/2026-12-03-allocation-debug-01/** -text
+/project03/evidence-local/2026-12-03-allocation-release-01/** -text

@@ -1,0 +1,17 @@
+{
+    "schema":  "p03.core-path-capture.v1",
+    "state":  "started",
+    "started_utc":  "2026-12-02T08:06:47.6319064Z",
+    "finished_utc":  null,
+    "exit_code":  null,
+    "build_run":  "2026-12-02-path-release-01",
+    "source_manifest_sha256":  "bfe6867870fcaf8ee47993b2d6f7aa93ea8384a4bce742f907f8a6c6797d859b",
+    "binary_sha256":  "41fd9f86105e3d03fb7d22186cf2fb3daa1f1cdf6f2272ee29e4eaf1d758a8c3",
+    "repeats":  5,
+    "warmup":  20,
+    "samples_per_profile":  200,
+    "records":  [
+
+                ],
+    "failure":  null
+}

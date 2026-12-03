@@ -1,0 +1,85 @@
+{
+    "schema":  "p03.allocation-provenance.v1",
+    "head":  "448f2354c9b65d591f788def9f718f8bc693e4d9",
+    "dirty_tracked_files":  [
+                                "project03/CMakeLists.txt",
+                                "project03/README.md"
+                            ],
+    "untracked_files":  [
+                            "project03/diagnostics/allocation_meter.cpp",
+                            "project03/diagnostics/allocation_meter.hpp",
+                            "project03/diagnostics/allocation_meter_selftest.cpp",
+                            "project03/diagnostics/core_allocation_probe.cpp",
+                            "project03/diagnostics/core_path_benchmark.cpp",
+                            "project03/docs/CORE_PATH_BASELINE_2026-12-02.md",
+                            "project03/scripts/capture-core-allocation.ps1",
+                            "project03/scripts/capture-core-path-baseline.ps1",
+                            "project03/scripts/check-core-allocation-probe.cjs",
+                            "project03/scripts/check-core-path-benchmark.cjs"
+                        ],
+    "build_run":  "2026-12-03-allocation-release-01",
+    "source_manifest_sha256":  "171b51f13f0f1ff304184cef178239e364c7f04419ca7fee19b17b58fa189e23",
+    "toolchain":  {
+                      "installation":  "D:\\新言的vs2022",
+                      "version":  "17.14.37516.0",
+                      "generator":  "NMake Makefiles",
+                      "configuration":  "Release"
+                  },
+    "compiler_identity":  [
+                              "set(CMAKE_CXX_COMPILER \"D:/新言的vs2022/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe\")",
+                              "set(CMAKE_CXX_COMPILER_ID \"MSVC\")",
+                              "set(CMAKE_CXX_COMPILER_VERSION \"19.44.35228.0\")",
+                              "set(CMAKE_CXX_COMPILER_FRONTEND_VARIANT \"MSVC\")"
+                          ],
+    "cache_flags":  [
+                        "CMAKE_BUILD_TYPE:STRING=Release",
+                        "CMAKE_CXX_FLAGS:STRING=/DWIN32 /D_WINDOWS /EHsc",
+                        "CMAKE_CXX_FLAGS_DEBUG:STRING=/Zi /Ob0 /Od /RTC1",
+                        "CMAKE_CXX_FLAGS_MINSIZEREL:STRING=/O1 /Ob1 /DNDEBUG",
+                        "CMAKE_CXX_FLAGS_RELEASE:STRING=/O2 /Ob2 /DNDEBUG",
+                        "CMAKE_CXX_FLAGS_RELWITHDEBINFO:STRING=/Zi /O2 /Ob1 /DNDEBUG",
+                        "CMAKE_EXE_LINKER_FLAGS:STRING=/machine:x64",
+                        "CMAKE_EXE_LINKER_FLAGS_DEBUG:STRING=/debug /INCREMENTAL",
+                        "CMAKE_EXE_LINKER_FLAGS_MINSIZEREL:STRING=/INCREMENTAL:NO",
+                        "CMAKE_EXE_LINKER_FLAGS_RELEASE:STRING=/INCREMENTAL:NO",
+                        "CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO:STRING=/debug /INCREMENTAL",
+                        "P03_SANITIZE:BOOL=OFF",
+                        "CMAKE_CXX_FLAGS-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS_DEBUG-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS_RELEASE-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS_DEBUG-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS_RELEASE-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1"
+                    ],
+    "node_runtime":  "D:\\Microsoft VS Code\\Code.exe",
+    "electron_node":  true,
+    "processor":  [
+                      {
+                          "Name":  "Intel(R) Core(TM) i7-14650HX",
+                          "NumberOfCores":  16,
+                          "NumberOfLogicalProcessors":  24
+                      }
+                  ],
+    "os":  {
+               "Caption":  "Microsoft Windows 11 家庭版 中文版",
+               "Version":  "10.0.26300",
+               "BuildNumber":  "26300",
+               "OSArchitecture":  "64 位"
+           },
+    "memory":  {
+                   "TotalPhysicalMemory":  16873545728
+               },
+    "scope":  "Current measured thread replaceable C++ allocation calls only",
+    "not_measured":  [
+                         "latency",
+                         "malloc calls",
+                         "RSS/live/peak heap",
+                         "allocator overhead",
+                         "CPU hardware counters",
+                         "queue/network/Journal"
+                     ]
+}

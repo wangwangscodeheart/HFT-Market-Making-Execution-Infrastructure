@@ -1,0 +1,7 @@
+Completed Release build required
+����λ�� D:\HFT Market Making & Execution Infrastructure\project03\scripts\capture-core-path-baseline.ps1:23 �ַ�: 142
++ ... uildStatus.exit_code -ne 0){throw 'Completed Release build required'}
++                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Completed Release build required:String) [], RuntimeException
+    + FullyQualifiedErrorId : Completed Release build required
+ 

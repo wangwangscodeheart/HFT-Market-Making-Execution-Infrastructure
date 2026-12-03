@@ -1,0 +1,1 @@
+PASS: 20 owner-thread allocation profiles / 40 raw observations; fixture states and counter ranges verified; 59 negative controls. No latency, malloc, RSS or leak-balance claim.

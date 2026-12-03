@@ -1,0 +1,325 @@
+{
+    "schema":  "p03.allocation-verification.v1",
+    "state":  "completed",
+    "started_utc":  "2026-12-03T11:25:08.1471002Z",
+    "finished_utc":  "2026-12-03T11:25:11.4615469Z",
+    "records":  [
+                    {
+                        "label":  "debug-selftest",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-debug-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--self-test"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:08.2549418Z",
+                        "finished_utc":  "2026-12-03T11:25:08.3870961Z"
+                    },
+                    {
+                        "label":  "debug-selftest-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-allocation-probe.cjs",
+                                          "--self-test-input",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-verification-01\\debug-selftest.stdout"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:08.4220904Z",
+                        "finished_utc":  "2026-12-03T11:25:08.5494703Z"
+                    },
+                    {
+                        "label":  "debug-contract",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "project03/scripts/m1a-contract-gate.cjs",
+                                          "2026-12-03-allocation-debug-01"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:08.5504699Z",
+                        "finished_utc":  "2026-12-03T11:25:08.7664777Z"
+                    },
+                    {
+                        "label":  "debug-evidence",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "project03/scripts/check-evidence.cjs",
+                                          "2026-12-03-allocation-debug-01"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:08.7695207Z",
+                        "finished_utc":  "2026-12-03T11:25:08.9174705Z"
+                    },
+                    {
+                        "label":  "release-selftest",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--self-test"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:08.9184623Z",
+                        "finished_utc":  "2026-12-03T11:25:08.9766990Z"
+                    },
+                    {
+                        "label":  "release-selftest-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-allocation-probe.cjs",
+                                          "--self-test-input",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-verification-01\\release-selftest.stdout"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:08.9776750Z",
+                        "finished_utc":  "2026-12-03T11:25:09.0397501Z"
+                    },
+                    {
+                        "label":  "release-contract",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "project03/scripts/m1a-contract-gate.cjs",
+                                          "2026-12-03-allocation-release-01"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:09.0397501Z",
+                        "finished_utc":  "2026-12-03T11:25:09.1460205Z"
+                    },
+                    {
+                        "label":  "release-evidence",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "project03/scripts/check-evidence.cjs",
+                                          "2026-12-03-allocation-release-01"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:09.1470333Z",
+                        "finished_utc":  "2026-12-03T11:25:09.3020308Z"
+                    },
+                    {
+                        "label":  "debug-smoke",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-debug-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "1",
+                                          "--samples",
+                                          "2"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:09.3030213Z",
+                        "finished_utc":  "2026-12-03T11:25:10.4207897Z"
+                    },
+                    {
+                        "label":  "debug-smoke-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-allocation-probe.cjs",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-verification-01\\debug-smoke.stdout"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:10.4217892Z",
+                        "finished_utc":  "2026-12-03T11:25:10.5250601Z"
+                    },
+                    {
+                        "label":  "legacy-path-smoke",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_path_benchmark.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "1",
+                                          "--samples",
+                                          "2"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:10.5280675Z",
+                        "finished_utc":  "2026-12-03T11:25:10.7535632Z"
+                    },
+                    {
+                        "label":  "legacy-path-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "project03/scripts/check-core-path-benchmark.cjs",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-verification-01\\legacy-path-smoke.stdout"
+                                      ],
+                        "expected_exit":  0,
+                        "actual_exit":  0,
+                        "started_utc":  "2026-12-03T11:25:10.7545635Z",
+                        "finished_utc":  "2026-12-03T11:25:10.8175645Z"
+                    },
+                    {
+                        "label":  "negative-0",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--unknown",
+                                          "1"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:10.8245634Z",
+                        "finished_utc":  "2026-12-03T11:25:10.8485634Z"
+                    },
+                    {
+                        "label":  "negative-1",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--samples"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:10.8505651Z",
+                        "finished_utc":  "2026-12-03T11:25:10.8785633Z"
+                    },
+                    {
+                        "label":  "negative-2",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--samples",
+                                          "2",
+                                          "--samples",
+                                          "3"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:10.8795632Z",
+                        "finished_utc":  "2026-12-03T11:25:10.9005626Z"
+                    },
+                    {
+                        "label":  "negative-3",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--samples",
+                                          "0"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:10.9025641Z",
+                        "finished_utc":  "2026-12-03T11:25:10.9245630Z"
+                    },
+                    {
+                        "label":  "negative-4",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "-1"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:10.9335632Z",
+                        "finished_utc":  "2026-12-03T11:25:10.9575633Z"
+                    },
+                    {
+                        "label":  "negative-5",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--samples",
+                                          "1.5"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:10.9585639Z",
+                        "finished_utc":  "2026-12-03T11:25:10.9897521Z"
+                    },
+                    {
+                        "label":  "negative-6",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--samples",
+                                          "999999999999999999999999999"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:10.9907527Z",
+                        "finished_utc":  "2026-12-03T11:25:11.0337569Z"
+                    },
+                    {
+                        "label":  "negative-7",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--samples",
+                                          "1001"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:11.0347519Z",
+                        "finished_utc":  "2026-12-03T11:25:11.0698986Z"
+                    },
+                    {
+                        "label":  "negative-8",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "1001"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:11.0709714Z",
+                        "finished_utc":  "2026-12-03T11:25:11.1035064Z"
+                    },
+                    {
+                        "label":  "negative-9",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--samples",
+                                          "2x"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:11.1040098Z",
+                        "finished_utc":  "2026-12-03T11:25:11.1435300Z"
+                    },
+                    {
+                        "label":  "negative-10",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--self-test",
+                                          "--samples",
+                                          "2"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:11.1445306Z",
+                        "finished_utc":  "2026-12-03T11:25:11.1768914Z"
+                    },
+                    {
+                        "label":  "negative-11",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-03-allocation-release-01\\build\\p03_core_allocation_probe.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "+1"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:11.1778896Z",
+                        "finished_utc":  "2026-12-03T11:25:11.2103416Z"
+                    },
+                    {
+                        "label":  "checker-missing-input",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-allocation-probe.cjs"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:11.2123355Z",
+                        "finished_utc":  "2026-12-03T11:25:11.3202846Z"
+                    },
+                    {
+                        "label":  "checker-missing-selftest-input",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-allocation-probe.cjs",
+                                          "--self-test-input"
+                                      ],
+                        "expected_exit":  2,
+                        "actual_exit":  2,
+                        "started_utc":  "2026-12-03T11:25:11.3232888Z",
+                        "finished_utc":  "2026-12-03T11:25:11.4585378Z"
+                    }
+                ]
+}

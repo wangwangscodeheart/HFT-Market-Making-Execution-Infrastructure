@@ -1,0 +1,1 @@
+PASS: 20 allocation-meter controls / 70 source assertions; 23 self-test negative controls. Allocation instrumentation only; no latency claim.

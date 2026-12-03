@@ -1,0 +1,7 @@
+Output directory exists; preserve prior evidence
+����λ�� D:\HFT Market Making & Execution Infrastructure\project03\scripts\capture-core-allocation.ps1:18 �ַ�: 49
++ ... nDirectory){throw 'Output directory exists; preserve prior evidence'} ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Output director... prior evidence:String) [], RuntimeException
+    + FullyQualifiedErrorId : Output directory exists; preserve prior evidence
+ 

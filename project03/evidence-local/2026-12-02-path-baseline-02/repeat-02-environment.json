@@ -1,0 +1,27 @@
+{
+    "observed_utc":  "2026-12-02T08:23:08.7291488Z",
+    "processor":  [
+                      {
+                          "Name":  "Intel(R) Core(TM) i7-14650HX",
+                          "NumberOfCores":  16,
+                          "NumberOfLogicalProcessors":  24
+                      }
+                  ],
+    "os":  {
+               "Caption":  "Microsoft Windows 11 家庭版 中文版",
+               "Version":  "10.0.26300",
+               "BuildNumber":  "26300",
+               "OSArchitecture":  "64 位"
+           },
+    "system":  {
+                   "TotalPhysicalMemory":  16873545728,
+                   "HypervisorPresent":  true,
+                   "SystemType":  "x64-based PC"
+               },
+    "power_scheme_output":  "repeat-02-power.stdout",
+    "numa_topology":  "not recorded",
+    "runtime_frequency_turbo_temperature":  "not recorded",
+    "isolation":  "Only this collector runs its benchmark processes sequentially; other machine activity is not controlled",
+    "affinity":  "Not set by collector; observed process masks are recorded",
+    "clock_resolution":  "steady_clock::period is representation metadata, not independently calibrated effective resolution"
+}

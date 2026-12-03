@@ -1,0 +1,358 @@
+{
+    "schema":  "p03.core-path-capture.v1",
+    "state":  "completed",
+    "started_utc":  "2026-12-02T08:22:08.5203291Z",
+    "finished_utc":  "2026-12-02T08:26:17.4419026Z",
+    "exit_code":  0,
+    "build_run":  "2026-12-02-path-release-02",
+    "source_manifest_sha256":  "d766d12c8ed7608b67c14e1bf9cd1e9bc7c54ca9ac6d0d0f22e0db8c21b66112",
+    "binary_sha256":  "825e01f6d93044ca558cc7ad88aa71c016914520d40b3840d91134c6203401a8",
+    "repeats":  5,
+    "warmup":  20,
+    "samples_per_profile":  200,
+    "records":  [
+                    {
+                        "label":  "node-version",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "--version"
+                                      ],
+                        "started_utc":  "2026-12-02T08:22:10.8636627Z",
+                        "finished_utc":  "2026-12-02T08:22:11.0090236Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "node-version.stdout",
+                        "stderr":  "node-version.stderr",
+                        "stdout_sha256":  "b8a527ca60b496131eccd1fcbeccf289ebc0a7e63be57e4b4c6f8f67648bcc07"
+                    },
+                    {
+                        "label":  "source-before",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\verify-run.cjs",
+                                          "2026-12-02-path-release-02"
+                                      ],
+                        "started_utc":  "2026-12-02T08:22:11.0376705Z",
+                        "finished_utc":  "2026-12-02T08:22:11.4860716Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "source-before.stdout",
+                        "stderr":  "source-before.stderr",
+                        "stdout_sha256":  "715c87db9cce0b98348a89969bb8d7accac3def4ff4d150251c3ec2789411d91"
+                    },
+                    {
+                        "label":  "before-power",
+                        "executable":  "C:\\Windows\\System32\\powercfg.exe",
+                        "arguments":  [
+                                          "/getactivescheme"
+                                      ],
+                        "started_utc":  "2026-12-02T08:22:11.4997407Z",
+                        "finished_utc":  "2026-12-02T08:22:11.6319372Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "before-power.stdout",
+                        "stderr":  "before-power.stderr",
+                        "stdout_sha256":  "55ea23b8f7fa4ad83040a1c93f8082f24c0b1759e60a0fd14a58123bc2b66288"
+                    },
+                    {
+                        "label":  "repeat-01-power",
+                        "executable":  "C:\\Windows\\System32\\powercfg.exe",
+                        "arguments":  [
+                                          "/getactivescheme"
+                                      ],
+                        "started_utc":  "2026-12-02T08:22:14.2898443Z",
+                        "finished_utc":  "2026-12-02T08:22:14.3950359Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-01-power.stdout",
+                        "stderr":  "repeat-01-power.stderr",
+                        "stdout_sha256":  "55ea23b8f7fa4ad83040a1c93f8082f24c0b1759e60a0fd14a58123bc2b66288"
+                    },
+                    {
+                        "label":  "repeat-01",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "20",
+                                          "--samples",
+                                          "200"
+                                      ],
+                        "started_utc":  "2026-12-02T08:22:15.9954409Z",
+                        "finished_utc":  "2026-12-02T08:23:08.6047928Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-01.stdout",
+                        "stderr":  "repeat-01.stderr",
+                        "stdout_sha256":  "7aba0c33ce05290b8894135887fc62379f6f6f1f47fccb4ce24cba179f1c9f65"
+                    },
+                    {
+                        "label":  "repeat-01-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-path-benchmark.cjs",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-baseline-02\\repeat-01.stdout"
+                                      ],
+                        "started_utc":  "2026-12-02T08:23:08.6116521Z",
+                        "finished_utc":  "2026-12-02T08:23:08.6977291Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-01-validation.stdout",
+                        "stderr":  "repeat-01-validation.stderr",
+                        "stdout_sha256":  "3a29f7109099c9021dce5942d3a64c69db5a4d41f2e0d0238399b2761649a742"
+                    },
+                    {
+                        "label":  "repeat-02-power",
+                        "executable":  "C:\\Windows\\System32\\powercfg.exe",
+                        "arguments":  [
+                                          "/getactivescheme"
+                                      ],
+                        "started_utc":  "2026-12-02T08:23:08.7032578Z",
+                        "finished_utc":  "2026-12-02T08:23:08.7269365Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-02-power.stdout",
+                        "stderr":  "repeat-02-power.stderr",
+                        "stdout_sha256":  "55ea23b8f7fa4ad83040a1c93f8082f24c0b1759e60a0fd14a58123bc2b66288"
+                    },
+                    {
+                        "label":  "repeat-02",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "20",
+                                          "--samples",
+                                          "200"
+                                      ],
+                        "started_utc":  "2026-12-02T08:23:09.9603248Z",
+                        "finished_utc":  "2026-12-02T08:23:42.3595761Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-02.stdout",
+                        "stderr":  "repeat-02.stderr",
+                        "stdout_sha256":  "01f16218fb98262520676fe020655b02636ac1226a2df66bef8d9d8051333cff"
+                    },
+                    {
+                        "label":  "repeat-02-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-path-benchmark.cjs",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-baseline-02\\repeat-02.stdout"
+                                      ],
+                        "started_utc":  "2026-12-02T08:23:42.3738587Z",
+                        "finished_utc":  "2026-12-02T08:23:42.7275215Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-02-validation.stdout",
+                        "stderr":  "repeat-02-validation.stderr",
+                        "stdout_sha256":  "3a29f7109099c9021dce5942d3a64c69db5a4d41f2e0d0238399b2761649a742"
+                    },
+                    {
+                        "label":  "repeat-03-power",
+                        "executable":  "C:\\Windows\\System32\\powercfg.exe",
+                        "arguments":  [
+                                          "/getactivescheme"
+                                      ],
+                        "started_utc":  "2026-12-02T08:23:42.7387622Z",
+                        "finished_utc":  "2026-12-02T08:23:42.8346370Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-03-power.stdout",
+                        "stderr":  "repeat-03-power.stderr",
+                        "stdout_sha256":  "55ea23b8f7fa4ad83040a1c93f8082f24c0b1759e60a0fd14a58123bc2b66288"
+                    },
+                    {
+                        "label":  "repeat-03",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "20",
+                                          "--samples",
+                                          "200"
+                                      ],
+                        "started_utc":  "2026-12-02T08:23:44.4510573Z",
+                        "finished_utc":  "2026-12-02T08:24:33.9989445Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-03.stdout",
+                        "stderr":  "repeat-03.stderr",
+                        "stdout_sha256":  "8c91178fb29880d5aa78608fd1dab0848da3174cb95b981fb577ccf89a8d8a28"
+                    },
+                    {
+                        "label":  "repeat-03-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-path-benchmark.cjs",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-baseline-02\\repeat-03.stdout"
+                                      ],
+                        "started_utc":  "2026-12-02T08:24:34.0264777Z",
+                        "finished_utc":  "2026-12-02T08:24:34.4116873Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-03-validation.stdout",
+                        "stderr":  "repeat-03-validation.stderr",
+                        "stdout_sha256":  "3a29f7109099c9021dce5942d3a64c69db5a4d41f2e0d0238399b2761649a742"
+                    },
+                    {
+                        "label":  "repeat-04-power",
+                        "executable":  "C:\\Windows\\System32\\powercfg.exe",
+                        "arguments":  [
+                                          "/getactivescheme"
+                                      ],
+                        "started_utc":  "2026-12-02T08:24:34.4206080Z",
+                        "finished_utc":  "2026-12-02T08:24:34.5258318Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-04-power.stdout",
+                        "stderr":  "repeat-04-power.stderr",
+                        "stdout_sha256":  "55ea23b8f7fa4ad83040a1c93f8082f24c0b1759e60a0fd14a58123bc2b66288"
+                    },
+                    {
+                        "label":  "repeat-04",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "20",
+                                          "--samples",
+                                          "200"
+                                      ],
+                        "started_utc":  "2026-12-02T08:24:36.1572092Z",
+                        "finished_utc":  "2026-12-02T08:25:22.1222736Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-04.stdout",
+                        "stderr":  "repeat-04.stderr",
+                        "stdout_sha256":  "df53c1078a05b5c98d75128b761179f0fa69195d667f1afd1ccb9d55af78124f"
+                    },
+                    {
+                        "label":  "repeat-04-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-path-benchmark.cjs",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-baseline-02\\repeat-04.stdout"
+                                      ],
+                        "started_utc":  "2026-12-02T08:25:22.1496175Z",
+                        "finished_utc":  "2026-12-02T08:25:22.5935387Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-04-validation.stdout",
+                        "stderr":  "repeat-04-validation.stderr",
+                        "stdout_sha256":  "3a29f7109099c9021dce5942d3a64c69db5a4d41f2e0d0238399b2761649a742"
+                    },
+                    {
+                        "label":  "repeat-05-power",
+                        "executable":  "C:\\Windows\\System32\\powercfg.exe",
+                        "arguments":  [
+                                          "/getactivescheme"
+                                      ],
+                        "started_utc":  "2026-12-02T08:25:22.6045298Z",
+                        "finished_utc":  "2026-12-02T08:25:22.7314998Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-05-power.stdout",
+                        "stderr":  "repeat-05-power.stderr",
+                        "stdout_sha256":  "55ea23b8f7fa4ad83040a1c93f8082f24c0b1759e60a0fd14a58123bc2b66288"
+                    },
+                    {
+                        "label":  "repeat-05",
+                        "executable":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+                        "arguments":  [
+                                          "--warmup",
+                                          "20",
+                                          "--samples",
+                                          "200"
+                                      ],
+                        "started_utc":  "2026-12-02T08:25:24.3786162Z",
+                        "finished_utc":  "2026-12-02T08:26:14.6618166Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-05.stdout",
+                        "stderr":  "repeat-05.stderr",
+                        "stdout_sha256":  "24d4f0e8a421e1c27df86a34ce19acc6df7b0865a9dac44c3a4ea7a73601c96b"
+                    },
+                    {
+                        "label":  "repeat-05-validation",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\check-core-path-benchmark.cjs",
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-baseline-02\\repeat-05.stdout"
+                                      ],
+                        "started_utc":  "2026-12-02T08:26:14.6778283Z",
+                        "finished_utc":  "2026-12-02T08:26:15.1187055Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "repeat-05-validation.stdout",
+                        "stderr":  "repeat-05-validation.stderr",
+                        "stdout_sha256":  "3a29f7109099c9021dce5942d3a64c69db5a4d41f2e0d0238399b2761649a742"
+                    },
+                    {
+                        "label":  "after-power",
+                        "executable":  "C:\\Windows\\System32\\powercfg.exe",
+                        "arguments":  [
+                                          "/getactivescheme"
+                                      ],
+                        "started_utc":  "2026-12-02T08:26:15.1296902Z",
+                        "finished_utc":  "2026-12-02T08:26:15.2479622Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "after-power.stdout",
+                        "stderr":  "after-power.stderr",
+                        "stdout_sha256":  "55ea23b8f7fa4ad83040a1c93f8082f24c0b1759e60a0fd14a58123bc2b66288"
+                    },
+                    {
+                        "label":  "source-after",
+                        "executable":  "D:\\Microsoft VS Code\\Code.exe",
+                        "arguments":  [
+                                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\scripts\\verify-run.cjs",
+                                          "2026-12-02-path-release-02"
+                                      ],
+                        "started_utc":  "2026-12-02T08:26:16.8981444Z",
+                        "finished_utc":  "2026-12-02T08:26:17.4202777Z",
+                        "exit_code":  0,
+                        "affinity_mask_observed":  "16777215",
+                        "affinity_observation_error":  null,
+                        "pinned_by_collector":  false,
+                        "stdout":  "source-after.stdout",
+                        "stderr":  "source-after.stderr",
+                        "stdout_sha256":  "715c87db9cce0b98348a89969bb8d7accac3def4ff4d150251c3ec2789411d91"
+                    }
+                ],
+    "failure":  null
+}

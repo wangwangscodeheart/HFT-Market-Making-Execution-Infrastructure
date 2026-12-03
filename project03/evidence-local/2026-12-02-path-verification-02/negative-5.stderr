@@ -1,0 +1,1 @@
+usage: executable [--warmup 1..1000] [--samples 1..10000]: positive decimal argument required

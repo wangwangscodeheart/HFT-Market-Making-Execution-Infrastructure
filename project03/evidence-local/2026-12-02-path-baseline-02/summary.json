@@ -1,0 +1,2856 @@
+{
+  "schema": "p03.core-path-five-run-summary.v1",
+  "generated_utc": "2026-12-02T08:27:19.058Z",
+  "source_manifest_sha256": "d766d12c8ed7608b67c14e1bf9cd1e9bc7c54ca9ac6d0d0f22e0db8c21b66112",
+  "binary_sha256": "825e01f6d93044ca558cc7ad88aa71c016914520d40b3840d91134c6203401a8",
+  "git_head": "448f2354c9b65d591f788def9f718f8bc693e4d9",
+  "build_run": "2026-12-02-path-release-02",
+  "processes": 5,
+  "profiles_per_process": 40,
+  "samples_per_profile_per_process": 200,
+  "measured_step_samples": 40000,
+  "timer_pairs_per_process": 500,
+  "unit": "nanoseconds",
+  "quantiles": "nearest rank per process; spans are min/max across five runs, not pooled percentiles",
+  "p999_supported": false,
+  "profile_observations_across_all_runs": 1000,
+  "formal_SLO_or_optimization_claim": false,
+  "scope": "Complete CoreLoop::step invocation only; fresh local fixtures, closed loop; no throughput/allocation/profiling/queue/Journal/end-to-end evidence",
+  "machine": {
+    "observed_utc": "2026-12-02T08:22:11.6399371Z",
+    "processor": [
+      {
+        "Name": "Intel(R) Core(TM) i7-14650HX",
+        "NumberOfCores": 16,
+        "NumberOfLogicalProcessors": 24
+      }
+    ],
+    "os": {
+      "Caption": "Microsoft Windows 11 家庭版 中文版",
+      "Version": "10.0.26300",
+      "BuildNumber": "26300",
+      "OSArchitecture": "64 位"
+    },
+    "system": {
+      "TotalPhysicalMemory": 16873545728,
+      "HypervisorPresent": true,
+      "SystemType": "x64-based PC"
+    },
+    "power_scheme_output": "before-power.stdout",
+    "numa_topology": "not recorded",
+    "runtime_frequency_turbo_temperature": "not recorded",
+    "isolation": "Only this collector runs its benchmark processes sequentially; other machine activity is not controlled",
+    "affinity": "Not set by collector; observed process masks are recorded",
+    "clock_resolution": "steady_clock::period is representation metadata, not independently calibrated effective resolution"
+  },
+  "compiler_identity": [
+    "set(CMAKE_CXX_COMPILER \"D:/新言的vs2022/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe\")",
+    "set(CMAKE_CXX_COMPILER_ID \"MSVC\")",
+    "set(CMAKE_CXX_COMPILER_VERSION \"19.44.35228.0\")",
+    "set(CMAKE_CXX_COMPILER_FRONTEND_VARIANT \"MSVC\")"
+  ],
+  "measurements": [
+    {
+      "file": "repeat-01.stdout",
+      "sha256": "7aba0c33ce05290b8894135887fc62379f6f6f1f47fccb4ce24cba179f1c9f65",
+      "started_utc": "2026-12-02T08:22:15.9954409Z",
+      "finished_utc": "2026-12-02T08:23:08.6047928Z",
+      "affinity_mask_observed": "16777215",
+      "pinned_by_collector": false
+    },
+    {
+      "file": "repeat-02.stdout",
+      "sha256": "01f16218fb98262520676fe020655b02636ac1226a2df66bef8d9d8051333cff",
+      "started_utc": "2026-12-02T08:23:09.9603248Z",
+      "finished_utc": "2026-12-02T08:23:42.3595761Z",
+      "affinity_mask_observed": "16777215",
+      "pinned_by_collector": false
+    },
+    {
+      "file": "repeat-03.stdout",
+      "sha256": "8c91178fb29880d5aa78608fd1dab0848da3174cb95b981fb577ccf89a8d8a28",
+      "started_utc": "2026-12-02T08:23:44.4510573Z",
+      "finished_utc": "2026-12-02T08:24:33.9989445Z",
+      "affinity_mask_observed": "16777215",
+      "pinned_by_collector": false
+    },
+    {
+      "file": "repeat-04.stdout",
+      "sha256": "df53c1078a05b5c98d75128b761179f0fa69195d667f1afd1ccb9d55af78124f",
+      "started_utc": "2026-12-02T08:24:36.1572092Z",
+      "finished_utc": "2026-12-02T08:25:22.1222736Z",
+      "affinity_mask_observed": "16777215",
+      "pinned_by_collector": false
+    },
+    {
+      "file": "repeat-05.stdout",
+      "sha256": "24d4f0e8a421e1c27df86a34ce19acc6df7b0865a9dac44c3a4ea7a73601c96b",
+      "started_utc": "2026-12-02T08:25:24.3786162Z",
+      "finished_utc": "2026-12-02T08:26:14.6618166Z",
+      "affinity_mask_observed": "16777215",
+      "pinned_by_collector": false
+    }
+  ],
+  "rows": [
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 0,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 800,
+        "max": 4600
+      },
+      "p95_ns_range": {
+        "min": 900,
+        "max": 4900
+      },
+      "p99_ns_range": {
+        "min": 900,
+        "max": 5800
+      },
+      "worst_observed_ns": 86500,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 2500,
+          "p50_ns": 4600,
+          "p95_ns": 4900,
+          "p99_ns": 5800,
+          "p999_rank_ns": 86500,
+          "max_ns": 86500
+        },
+        {
+          "run": 2,
+          "min_ns": 700,
+          "p50_ns": 800,
+          "p95_ns": 900,
+          "p99_ns": 900,
+          "p999_rank_ns": 2000,
+          "max_ns": 2000
+        },
+        {
+          "run": 3,
+          "min_ns": 2400,
+          "p50_ns": 4600,
+          "p95_ns": 4800,
+          "p99_ns": 5500,
+          "p999_rank_ns": 5800,
+          "max_ns": 5800
+        },
+        {
+          "run": 4,
+          "min_ns": 2300,
+          "p50_ns": 4500,
+          "p95_ns": 4900,
+          "p99_ns": 5600,
+          "p999_rank_ns": 6700,
+          "max_ns": 6700
+        },
+        {
+          "run": 5,
+          "min_ns": 2300,
+          "p50_ns": 4500,
+          "p95_ns": 4600,
+          "p99_ns": 4700,
+          "p999_rank_ns": 22000,
+          "max_ns": 22000
+        }
+      ]
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 8,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 5400,
+        "max": 33300
+      },
+      "p95_ns_range": {
+        "min": 5800,
+        "max": 43200
+      },
+      "p99_ns_range": {
+        "min": 6100,
+        "max": 157100
+      },
+      "worst_observed_ns": 11332500,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 15500,
+          "p50_ns": 32500,
+          "p95_ns": 35900,
+          "p99_ns": 157100,
+          "p999_rank_ns": 11332500,
+          "max_ns": 11332500
+        },
+        {
+          "run": 2,
+          "min_ns": 5100,
+          "p50_ns": 5400,
+          "p95_ns": 5800,
+          "p99_ns": 6100,
+          "p999_rank_ns": 7600,
+          "max_ns": 7600
+        },
+        {
+          "run": 3,
+          "min_ns": 13800,
+          "p50_ns": 32600,
+          "p95_ns": 34900,
+          "p99_ns": 65000,
+          "p999_rank_ns": 220200,
+          "max_ns": 220200
+        },
+        {
+          "run": 4,
+          "min_ns": 18800,
+          "p50_ns": 32800,
+          "p95_ns": 35400,
+          "p99_ns": 55800,
+          "p999_rank_ns": 73700,
+          "max_ns": 73700
+        },
+        {
+          "run": 5,
+          "min_ns": 32200,
+          "p50_ns": 33300,
+          "p95_ns": 43200,
+          "p99_ns": 127400,
+          "p999_rank_ns": 241200,
+          "max_ns": 241200
+        }
+      ]
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 32,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 23700,
+        "max": 141300
+      },
+      "p95_ns_range": {
+        "min": 26800,
+        "max": 300900
+      },
+      "p99_ns_range": {
+        "min": 27900,
+        "max": 632100
+      },
+      "worst_observed_ns": 2232200,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 57500,
+          "p50_ns": 140700,
+          "p95_ns": 300900,
+          "p99_ns": 632100,
+          "p999_rank_ns": 1234000,
+          "max_ns": 1234000
+        },
+        {
+          "run": 2,
+          "min_ns": 22400,
+          "p50_ns": 23700,
+          "p95_ns": 26800,
+          "p99_ns": 27900,
+          "p999_rank_ns": 38900,
+          "max_ns": 38900
+        },
+        {
+          "run": 3,
+          "min_ns": 59900,
+          "p50_ns": 140000,
+          "p95_ns": 184800,
+          "p99_ns": 356600,
+          "p999_rank_ns": 635600,
+          "max_ns": 635600
+        },
+        {
+          "run": 4,
+          "min_ns": 75800,
+          "p50_ns": 139900,
+          "p95_ns": 170700,
+          "p99_ns": 389500,
+          "p999_rank_ns": 416000,
+          "max_ns": 416000
+        },
+        {
+          "run": 5,
+          "min_ns": 119300,
+          "p50_ns": 141300,
+          "p95_ns": 192300,
+          "p99_ns": 432100,
+          "p999_rank_ns": 2232200,
+          "max_ns": 2232200
+        }
+      ]
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 63,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 50900,
+        "max": 289000
+      },
+      "p95_ns_range": {
+        "min": 61700,
+        "max": 503700
+      },
+      "p99_ns_range": {
+        "min": 73800,
+        "max": 2854100
+      },
+      "worst_observed_ns": 4924100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 116500,
+          "p50_ns": 289000,
+          "p95_ns": 503700,
+          "p99_ns": 2854100,
+          "p999_rank_ns": 4924100,
+          "max_ns": 4924100
+        },
+        {
+          "run": 2,
+          "min_ns": 45200,
+          "p50_ns": 50900,
+          "p95_ns": 61700,
+          "p99_ns": 73800,
+          "p999_rank_ns": 78700,
+          "max_ns": 78700
+        },
+        {
+          "run": 3,
+          "min_ns": 123000,
+          "p50_ns": 281400,
+          "p95_ns": 315200,
+          "p99_ns": 418100,
+          "p999_rank_ns": 516300,
+          "max_ns": 516300
+        },
+        {
+          "run": 4,
+          "min_ns": 118700,
+          "p50_ns": 284600,
+          "p95_ns": 348900,
+          "p99_ns": 489300,
+          "p999_rank_ns": 806800,
+          "max_ns": 806800
+        },
+        {
+          "run": 5,
+          "min_ns": 141000,
+          "p50_ns": 288800,
+          "p95_ns": 373000,
+          "p99_ns": 553200,
+          "p999_rank_ns": 942200,
+          "max_ns": 942200
+        }
+      ]
+    },
+    {
+      "scenario": "SubmitOrder",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 0,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 1600,
+        "max": 9200
+      },
+      "p95_ns_range": {
+        "min": 1700,
+        "max": 9900
+      },
+      "p99_ns_range": {
+        "min": 2300,
+        "max": 29200
+      },
+      "worst_observed_ns": 163400,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 3800,
+          "p50_ns": 5500,
+          "p95_ns": 6300,
+          "p99_ns": 12800,
+          "p999_rank_ns": 160800,
+          "max_ns": 160800
+        },
+        {
+          "run": 2,
+          "min_ns": 1500,
+          "p50_ns": 1600,
+          "p95_ns": 1700,
+          "p99_ns": 2300,
+          "p999_rank_ns": 2700,
+          "max_ns": 2700
+        },
+        {
+          "run": 3,
+          "min_ns": 8800,
+          "p50_ns": 9200,
+          "p95_ns": 9900,
+          "p99_ns": 29200,
+          "p999_rank_ns": 100600,
+          "max_ns": 100600
+        },
+        {
+          "run": 4,
+          "min_ns": 5500,
+          "p50_ns": 9000,
+          "p95_ns": 9600,
+          "p99_ns": 10700,
+          "p999_rank_ns": 163400,
+          "max_ns": 163400
+        },
+        {
+          "run": 5,
+          "min_ns": 4900,
+          "p50_ns": 9200,
+          "p95_ns": 9700,
+          "p99_ns": 10000,
+          "p999_rank_ns": 128900,
+          "max_ns": 128900
+        }
+      ]
+    },
+    {
+      "scenario": "SubmitOrder",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 8,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 7800,
+        "max": 43100
+      },
+      "p95_ns_range": {
+        "min": 8200,
+        "max": 54600
+      },
+      "p99_ns_range": {
+        "min": 10500,
+        "max": 79300
+      },
+      "worst_observed_ns": 294900,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 12100,
+          "p50_ns": 26600,
+          "p95_ns": 30900,
+          "p99_ns": 78400,
+          "p999_rank_ns": 96200,
+          "max_ns": 96200
+        },
+        {
+          "run": 2,
+          "min_ns": 7100,
+          "p50_ns": 7800,
+          "p95_ns": 8200,
+          "p99_ns": 10500,
+          "p999_rank_ns": 13300,
+          "max_ns": 13300
+        },
+        {
+          "run": 3,
+          "min_ns": 34700,
+          "p50_ns": 43000,
+          "p95_ns": 54600,
+          "p99_ns": 68600,
+          "p999_rank_ns": 279600,
+          "max_ns": 279600
+        },
+        {
+          "run": 4,
+          "min_ns": 22800,
+          "p50_ns": 42900,
+          "p95_ns": 47700,
+          "p99_ns": 79300,
+          "p999_rank_ns": 294900,
+          "max_ns": 294900
+        },
+        {
+          "run": 5,
+          "min_ns": 22600,
+          "p50_ns": 43100,
+          "p95_ns": 48300,
+          "p99_ns": 63800,
+          "p999_rank_ns": 191600,
+          "max_ns": 191600
+        }
+      ]
+    },
+    {
+      "scenario": "SubmitOrder",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 32,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 30500,
+        "max": 174400
+      },
+      "p95_ns_range": {
+        "min": 32700,
+        "max": 342600
+      },
+      "p99_ns_range": {
+        "min": 34300,
+        "max": 1058700
+      },
+      "worst_observed_ns": 2034100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 68500,
+          "p50_ns": 167600,
+          "p95_ns": 342600,
+          "p99_ns": 1058700,
+          "p999_rank_ns": 2034100,
+          "max_ns": 2034100
+        },
+        {
+          "run": 2,
+          "min_ns": 27400,
+          "p50_ns": 30500,
+          "p95_ns": 32700,
+          "p99_ns": 34300,
+          "p999_rank_ns": 73100,
+          "max_ns": 73100
+        },
+        {
+          "run": 3,
+          "min_ns": 71800,
+          "p50_ns": 169200,
+          "p95_ns": 191400,
+          "p99_ns": 217800,
+          "p999_rank_ns": 295100,
+          "max_ns": 295100
+        },
+        {
+          "run": 4,
+          "min_ns": 89800,
+          "p50_ns": 171900,
+          "p95_ns": 198700,
+          "p99_ns": 381200,
+          "p999_rank_ns": 587600,
+          "max_ns": 587600
+        },
+        {
+          "run": 5,
+          "min_ns": 49800,
+          "p50_ns": 174400,
+          "p95_ns": 212900,
+          "p99_ns": 338200,
+          "p999_rank_ns": 392200,
+          "max_ns": 392200
+        }
+      ]
+    },
+    {
+      "scenario": "SubmitOrder",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 63,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 57500,
+        "max": 338100
+      },
+      "p95_ns_range": {
+        "min": 63800,
+        "max": 554800
+      },
+      "p99_ns_range": {
+        "min": 87600,
+        "max": 787900
+      },
+      "worst_observed_ns": 3988800,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 93600,
+          "p50_ns": 330800,
+          "p95_ns": 554800,
+          "p99_ns": 787900,
+          "p999_rank_ns": 1361700,
+          "max_ns": 1361700
+        },
+        {
+          "run": 2,
+          "min_ns": 53200,
+          "p50_ns": 57500,
+          "p95_ns": 63800,
+          "p99_ns": 87600,
+          "p999_rank_ns": 152100,
+          "max_ns": 152100
+        },
+        {
+          "run": 3,
+          "min_ns": 140100,
+          "p50_ns": 337500,
+          "p95_ns": 529700,
+          "p99_ns": 688300,
+          "p999_rank_ns": 1283200,
+          "max_ns": 1283200
+        },
+        {
+          "run": 4,
+          "min_ns": 141300,
+          "p50_ns": 333700,
+          "p95_ns": 381000,
+          "p99_ns": 501600,
+          "p999_rank_ns": 3988800,
+          "max_ns": 3988800
+        },
+        {
+          "run": 5,
+          "min_ns": 260900,
+          "p50_ns": 338100,
+          "p95_ns": 390300,
+          "p99_ns": 642700,
+          "p999_rank_ns": 771800,
+          "max_ns": 771800
+        }
+      ]
+    },
+    {
+      "scenario": "WorkingReport",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 1,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 1200,
+        "max": 7300
+      },
+      "p95_ns_range": {
+        "min": 1300,
+        "max": 8200
+      },
+      "p99_ns_range": {
+        "min": 1300,
+        "max": 26500
+      },
+      "worst_observed_ns": 946500,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 3000,
+          "p50_ns": 7200,
+          "p95_ns": 8100,
+          "p99_ns": 9100,
+          "p999_rank_ns": 812900,
+          "max_ns": 812900
+        },
+        {
+          "run": 2,
+          "min_ns": 1100,
+          "p50_ns": 1200,
+          "p95_ns": 1300,
+          "p99_ns": 1300,
+          "p999_rank_ns": 3700,
+          "max_ns": 3700
+        },
+        {
+          "run": 3,
+          "min_ns": 3000,
+          "p50_ns": 7200,
+          "p95_ns": 8200,
+          "p99_ns": 26500,
+          "p999_rank_ns": 946500,
+          "max_ns": 946500
+        },
+        {
+          "run": 4,
+          "min_ns": 3200,
+          "p50_ns": 7300,
+          "p95_ns": 7900,
+          "p99_ns": 10000,
+          "p999_rank_ns": 24800,
+          "max_ns": 24800
+        },
+        {
+          "run": 5,
+          "min_ns": 7000,
+          "p50_ns": 7300,
+          "p95_ns": 7800,
+          "p99_ns": 13300,
+          "p999_rank_ns": 52400,
+          "max_ns": 52400
+        }
+      ]
+    },
+    {
+      "scenario": "WorkingReport",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 9,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 5900,
+        "max": 36900
+      },
+      "p95_ns_range": {
+        "min": 6400,
+        "max": 43500
+      },
+      "p99_ns_range": {
+        "min": 6900,
+        "max": 117200
+      },
+      "worst_observed_ns": 290900,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 15400,
+          "p50_ns": 36100,
+          "p95_ns": 43500,
+          "p99_ns": 117200,
+          "p999_rank_ns": 236000,
+          "max_ns": 236000
+        },
+        {
+          "run": 2,
+          "min_ns": 5600,
+          "p50_ns": 5900,
+          "p95_ns": 6400,
+          "p99_ns": 6900,
+          "p999_rank_ns": 7200,
+          "max_ns": 7200
+        },
+        {
+          "run": 3,
+          "min_ns": 15100,
+          "p50_ns": 36100,
+          "p95_ns": 39500,
+          "p99_ns": 74700,
+          "p999_rank_ns": 159100,
+          "max_ns": 159100
+        },
+        {
+          "run": 4,
+          "min_ns": 15700,
+          "p50_ns": 36400,
+          "p95_ns": 41000,
+          "p99_ns": 61700,
+          "p999_rank_ns": 290900,
+          "max_ns": 290900
+        },
+        {
+          "run": 5,
+          "min_ns": 19300,
+          "p50_ns": 36900,
+          "p95_ns": 40200,
+          "p99_ns": 64900,
+          "p999_rank_ns": 284900,
+          "max_ns": 284900
+        }
+      ]
+    },
+    {
+      "scenario": "WorkingReport",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 33,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 23900,
+        "max": 143000
+      },
+      "p95_ns_range": {
+        "min": 26700,
+        "max": 208400
+      },
+      "p99_ns_range": {
+        "min": 36000,
+        "max": 530800
+      },
+      "worst_observed_ns": 2637100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 58200,
+          "p50_ns": 139600,
+          "p95_ns": 161100,
+          "p99_ns": 341300,
+          "p999_rank_ns": 1049100,
+          "max_ns": 1049100
+        },
+        {
+          "run": 2,
+          "min_ns": 22300,
+          "p50_ns": 23900,
+          "p95_ns": 26700,
+          "p99_ns": 36000,
+          "p999_rank_ns": 36800,
+          "max_ns": 36800
+        },
+        {
+          "run": 3,
+          "min_ns": 39700,
+          "p50_ns": 141100,
+          "p95_ns": 205000,
+          "p99_ns": 398400,
+          "p999_rank_ns": 2637100,
+          "max_ns": 2637100
+        },
+        {
+          "run": 4,
+          "min_ns": 98000,
+          "p50_ns": 142900,
+          "p95_ns": 208400,
+          "p99_ns": 530800,
+          "p999_rank_ns": 1215800,
+          "max_ns": 1215800
+        },
+        {
+          "run": 5,
+          "min_ns": 78100,
+          "p50_ns": 143000,
+          "p95_ns": 172500,
+          "p99_ns": 308200,
+          "p999_rank_ns": 599800,
+          "max_ns": 599800
+        }
+      ]
+    },
+    {
+      "scenario": "WorkingReport",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 64,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 49300,
+        "max": 297500
+      },
+      "p95_ns_range": {
+        "min": 75600,
+        "max": 673000
+      },
+      "p99_ns_range": {
+        "min": 84900,
+        "max": 1065100
+      },
+      "worst_observed_ns": 7802600,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 122700,
+          "p50_ns": 297500,
+          "p95_ns": 474300,
+          "p99_ns": 767500,
+          "p999_rank_ns": 936800,
+          "max_ns": 936800
+        },
+        {
+          "run": 2,
+          "min_ns": 45200,
+          "p50_ns": 49300,
+          "p95_ns": 75600,
+          "p99_ns": 84900,
+          "p999_rank_ns": 101700,
+          "max_ns": 101700
+        },
+        {
+          "run": 3,
+          "min_ns": 120400,
+          "p50_ns": 295100,
+          "p95_ns": 673000,
+          "p99_ns": 1065100,
+          "p999_rank_ns": 7802600,
+          "max_ns": 7802600
+        },
+        {
+          "run": 4,
+          "min_ns": 280500,
+          "p50_ns": 292400,
+          "p95_ns": 368500,
+          "p99_ns": 596400,
+          "p999_rank_ns": 4602600,
+          "max_ns": 4602600
+        },
+        {
+          "run": 5,
+          "min_ns": 140000,
+          "p50_ns": 288800,
+          "p95_ns": 472100,
+          "p99_ns": 550900,
+          "p999_rank_ns": 673500,
+          "max_ns": 673500
+        }
+      ]
+    },
+    {
+      "scenario": "UniqueTrade",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 1,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 2300,
+        "max": 9700
+      },
+      "p95_ns_range": {
+        "min": 2400,
+        "max": 13400
+      },
+      "p99_ns_range": {
+        "min": 2700,
+        "max": 27800
+      },
+      "worst_observed_ns": 180900,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 3900,
+          "p50_ns": 9400,
+          "p95_ns": 10400,
+          "p99_ns": 15000,
+          "p999_rank_ns": 128200,
+          "max_ns": 128200
+        },
+        {
+          "run": 2,
+          "min_ns": 2200,
+          "p50_ns": 2300,
+          "p95_ns": 2400,
+          "p99_ns": 2700,
+          "p999_rank_ns": 4300,
+          "max_ns": 4300
+        },
+        {
+          "run": 3,
+          "min_ns": 3900,
+          "p50_ns": 9500,
+          "p95_ns": 11500,
+          "p99_ns": 14700,
+          "p999_rank_ns": 100100,
+          "max_ns": 100100
+        },
+        {
+          "run": 4,
+          "min_ns": 9100,
+          "p50_ns": 9300,
+          "p95_ns": 9800,
+          "p99_ns": 27800,
+          "p999_rank_ns": 53200,
+          "max_ns": 53200
+        },
+        {
+          "run": 5,
+          "min_ns": 9000,
+          "p50_ns": 9700,
+          "p95_ns": 13400,
+          "p99_ns": 15800,
+          "p999_rank_ns": 180900,
+          "max_ns": 180900
+        }
+      ]
+    },
+    {
+      "scenario": "UniqueTrade",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 9,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 10500,
+        "max": 40100
+      },
+      "p95_ns_range": {
+        "min": 17100,
+        "max": 49700
+      },
+      "p99_ns_range": {
+        "min": 27700,
+        "max": 161800
+      },
+      "worst_observed_ns": 1573800,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 16400,
+          "p50_ns": 39000,
+          "p95_ns": 42400,
+          "p99_ns": 61700,
+          "p999_rank_ns": 758000,
+          "max_ns": 758000
+        },
+        {
+          "run": 2,
+          "min_ns": 10000,
+          "p50_ns": 10500,
+          "p95_ns": 17100,
+          "p99_ns": 27700,
+          "p999_rank_ns": 63000,
+          "max_ns": 63000
+        },
+        {
+          "run": 3,
+          "min_ns": 16500,
+          "p50_ns": 39200,
+          "p95_ns": 48400,
+          "p99_ns": 161800,
+          "p999_rank_ns": 1573800,
+          "max_ns": 1573800
+        },
+        {
+          "run": 4,
+          "min_ns": 38700,
+          "p50_ns": 39800,
+          "p95_ns": 49700,
+          "p99_ns": 75400,
+          "p999_rank_ns": 128200,
+          "max_ns": 128200
+        },
+        {
+          "run": 5,
+          "min_ns": 17100,
+          "p50_ns": 40100,
+          "p95_ns": 45900,
+          "p99_ns": 67400,
+          "p999_rank_ns": 149100,
+          "max_ns": 149100
+        }
+      ]
+    },
+    {
+      "scenario": "UniqueTrade",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 33,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 39100,
+        "max": 147800
+      },
+      "p95_ns_range": {
+        "min": 45200,
+        "max": 225400
+      },
+      "p99_ns_range": {
+        "min": 96200,
+        "max": 885200
+      },
+      "worst_observed_ns": 10308700,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 42200,
+          "p50_ns": 145500,
+          "p95_ns": 213100,
+          "p99_ns": 885200,
+          "p999_rank_ns": 10308700,
+          "max_ns": 10308700
+        },
+        {
+          "run": 2,
+          "min_ns": 36800,
+          "p50_ns": 39100,
+          "p95_ns": 45200,
+          "p99_ns": 96200,
+          "p999_rank_ns": 118600,
+          "max_ns": 118600
+        },
+        {
+          "run": 3,
+          "min_ns": 61900,
+          "p50_ns": 145400,
+          "p95_ns": 225400,
+          "p99_ns": 498000,
+          "p999_rank_ns": 865500,
+          "max_ns": 865500
+        },
+        {
+          "run": 4,
+          "min_ns": 100200,
+          "p50_ns": 145300,
+          "p95_ns": 162300,
+          "p99_ns": 182000,
+          "p999_rank_ns": 406500,
+          "max_ns": 406500
+        },
+        {
+          "run": 5,
+          "min_ns": 63700,
+          "p50_ns": 147800,
+          "p95_ns": 180500,
+          "p99_ns": 314000,
+          "p999_rank_ns": 477600,
+          "max_ns": 477600
+        }
+      ]
+    },
+    {
+      "scenario": "UniqueTrade",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 64,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 75500,
+        "max": 296200
+      },
+      "p95_ns_range": {
+        "min": 84100,
+        "max": 536800
+      },
+      "p99_ns_range": {
+        "min": 120100,
+        "max": 1098800
+      },
+      "worst_observed_ns": 1640100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 134500,
+          "p50_ns": 296100,
+          "p95_ns": 521000,
+          "p99_ns": 1098800,
+          "p999_rank_ns": 1441400,
+          "max_ns": 1441400
+        },
+        {
+          "run": 2,
+          "min_ns": 47700,
+          "p50_ns": 75500,
+          "p95_ns": 84100,
+          "p99_ns": 120100,
+          "p999_rank_ns": 125400,
+          "max_ns": 125400
+        },
+        {
+          "run": 3,
+          "min_ns": 121500,
+          "p50_ns": 296200,
+          "p95_ns": 479000,
+          "p99_ns": 995400,
+          "p999_rank_ns": 1292700,
+          "max_ns": 1292700
+        },
+        {
+          "run": 4,
+          "min_ns": 129600,
+          "p50_ns": 293200,
+          "p95_ns": 340000,
+          "p99_ns": 460600,
+          "p999_rank_ns": 639500,
+          "max_ns": 639500
+        },
+        {
+          "run": 5,
+          "min_ns": 162600,
+          "p50_ns": 294500,
+          "p95_ns": 536800,
+          "p99_ns": 875900,
+          "p999_rank_ns": 1640100,
+          "max_ns": 1640100
+        }
+      ]
+    },
+    {
+      "scenario": "DuplicateTrade",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 1,
+      "trades_before": 1,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 900,
+        "max": 5200
+      },
+      "p95_ns_range": {
+        "min": 1000,
+        "max": 6200
+      },
+      "p99_ns_range": {
+        "min": 1100,
+        "max": 11900
+      },
+      "worst_observed_ns": 137100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 2200,
+          "p50_ns": 5200,
+          "p95_ns": 5700,
+          "p99_ns": 7300,
+          "p999_rank_ns": 137100,
+          "max_ns": 137100
+        },
+        {
+          "run": 2,
+          "min_ns": 700,
+          "p50_ns": 900,
+          "p95_ns": 1000,
+          "p99_ns": 1100,
+          "p999_rank_ns": 2600,
+          "max_ns": 2600
+        },
+        {
+          "run": 3,
+          "min_ns": 2000,
+          "p50_ns": 2200,
+          "p95_ns": 5200,
+          "p99_ns": 11900,
+          "p999_rank_ns": 102200,
+          "max_ns": 102200
+        },
+        {
+          "run": 4,
+          "min_ns": 4900,
+          "p50_ns": 5100,
+          "p95_ns": 5700,
+          "p99_ns": 7300,
+          "p999_rank_ns": 9500,
+          "max_ns": 9500
+        },
+        {
+          "run": 5,
+          "min_ns": 4900,
+          "p50_ns": 5100,
+          "p95_ns": 6200,
+          "p99_ns": 7500,
+          "p999_rank_ns": 7900,
+          "max_ns": 7900
+        }
+      ]
+    },
+    {
+      "scenario": "DuplicateTrade",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 9,
+      "trades_before": 1,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 3200,
+        "max": 20200
+      },
+      "p95_ns_range": {
+        "min": 3400,
+        "max": 23300
+      },
+      "p99_ns_range": {
+        "min": 4100,
+        "max": 61200
+      },
+      "worst_observed_ns": 214100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 8300,
+          "p50_ns": 19900,
+          "p95_ns": 21500,
+          "p99_ns": 61200,
+          "p999_rank_ns": 153500,
+          "max_ns": 153500
+        },
+        {
+          "run": 2,
+          "min_ns": 2900,
+          "p50_ns": 3200,
+          "p95_ns": 3400,
+          "p99_ns": 4100,
+          "p999_rank_ns": 6900,
+          "max_ns": 6900
+        },
+        {
+          "run": 3,
+          "min_ns": 8200,
+          "p50_ns": 19700,
+          "p95_ns": 21100,
+          "p99_ns": 37100,
+          "p999_rank_ns": 38400,
+          "max_ns": 38400
+        },
+        {
+          "run": 4,
+          "min_ns": 19300,
+          "p50_ns": 19800,
+          "p95_ns": 21000,
+          "p99_ns": 23800,
+          "p999_rank_ns": 27000,
+          "max_ns": 27000
+        },
+        {
+          "run": 5,
+          "min_ns": 19500,
+          "p50_ns": 20200,
+          "p95_ns": 23300,
+          "p99_ns": 48200,
+          "p999_rank_ns": 214100,
+          "max_ns": 214100
+        }
+      ]
+    },
+    {
+      "scenario": "DuplicateTrade",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 33,
+      "trades_before": 1,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 11500,
+        "max": 68700
+      },
+      "p95_ns_range": {
+        "min": 12500,
+        "max": 84800
+      },
+      "p99_ns_range": {
+        "min": 13600,
+        "max": 161100
+      },
+      "worst_observed_ns": 727900,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 30000,
+          "p50_ns": 67900,
+          "p95_ns": 75100,
+          "p99_ns": 108600,
+          "p999_rank_ns": 727900,
+          "max_ns": 727900
+        },
+        {
+          "run": 2,
+          "min_ns": 10200,
+          "p50_ns": 11500,
+          "p95_ns": 12500,
+          "p99_ns": 13600,
+          "p999_rank_ns": 17600,
+          "max_ns": 17600
+        },
+        {
+          "run": 3,
+          "min_ns": 17600,
+          "p50_ns": 67000,
+          "p95_ns": 71900,
+          "p99_ns": 89100,
+          "p999_rank_ns": 154800,
+          "max_ns": 154800
+        },
+        {
+          "run": 4,
+          "min_ns": 33400,
+          "p50_ns": 68400,
+          "p95_ns": 84800,
+          "p99_ns": 102600,
+          "p999_rank_ns": 140100,
+          "max_ns": 140100
+        },
+        {
+          "run": 5,
+          "min_ns": 35800,
+          "p50_ns": 68700,
+          "p95_ns": 82500,
+          "p99_ns": 161100,
+          "p999_rank_ns": 686200,
+          "max_ns": 686200
+        }
+      ]
+    },
+    {
+      "scenario": "DuplicateTrade",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 64,
+      "trades_before": 1,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 134400,
+        "max": 139500
+      },
+      "p95_ns_range": {
+        "min": 168100,
+        "max": 227500
+      },
+      "p99_ns_range": {
+        "min": 274100,
+        "max": 395000
+      },
+      "worst_observed_ns": 2198400,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 55400,
+          "p50_ns": 134400,
+          "p95_ns": 227500,
+          "p99_ns": 381700,
+          "p999_rank_ns": 2198400,
+          "max_ns": 2198400
+        },
+        {
+          "run": 2,
+          "min_ns": 23300,
+          "p50_ns": 135300,
+          "p95_ns": 175400,
+          "p99_ns": 327600,
+          "p999_rank_ns": 505000,
+          "max_ns": 505000
+        },
+        {
+          "run": 3,
+          "min_ns": 37800,
+          "p50_ns": 139500,
+          "p95_ns": 226300,
+          "p99_ns": 373000,
+          "p999_rank_ns": 548000,
+          "max_ns": 548000
+        },
+        {
+          "run": 4,
+          "min_ns": 40500,
+          "p50_ns": 138500,
+          "p95_ns": 168100,
+          "p99_ns": 274100,
+          "p999_rank_ns": 628500,
+          "max_ns": 628500
+        },
+        {
+          "run": 5,
+          "min_ns": 57200,
+          "p50_ns": 137500,
+          "p95_ns": 175200,
+          "p99_ns": 395000,
+          "p999_rank_ns": 592700,
+          "max_ns": 592700
+        }
+      ]
+    },
+    {
+      "scenario": "RequestCancel",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 1,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 7100,
+        "max": 7400
+      },
+      "p95_ns_range": {
+        "min": 7500,
+        "max": 8500
+      },
+      "p99_ns_range": {
+        "min": 8500,
+        "max": 49800
+      },
+      "worst_observed_ns": 153900,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 4000,
+          "p50_ns": 7400,
+          "p95_ns": 8200,
+          "p99_ns": 9800,
+          "p999_rank_ns": 129600,
+          "max_ns": 129600
+        },
+        {
+          "run": 2,
+          "min_ns": 3000,
+          "p50_ns": 7100,
+          "p95_ns": 7700,
+          "p99_ns": 8500,
+          "p999_rank_ns": 11500,
+          "max_ns": 11500
+        },
+        {
+          "run": 3,
+          "min_ns": 3000,
+          "p50_ns": 7300,
+          "p95_ns": 8500,
+          "p99_ns": 49800,
+          "p999_rank_ns": 153900,
+          "max_ns": 153900
+        },
+        {
+          "run": 4,
+          "min_ns": 7100,
+          "p50_ns": 7400,
+          "p95_ns": 7700,
+          "p99_ns": 9100,
+          "p999_rank_ns": 12800,
+          "max_ns": 12800
+        },
+        {
+          "run": 5,
+          "min_ns": 7000,
+          "p50_ns": 7200,
+          "p95_ns": 7500,
+          "p99_ns": 11900,
+          "p999_rank_ns": 38600,
+          "max_ns": 38600
+        }
+      ]
+    },
+    {
+      "scenario": "RequestCancel",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 9,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 35800,
+        "max": 36300
+      },
+      "p95_ns_range": {
+        "min": 38900,
+        "max": 42300
+      },
+      "p99_ns_range": {
+        "min": 53900,
+        "max": 271100
+      },
+      "worst_observed_ns": 900500,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 19400,
+          "p50_ns": 36100,
+          "p95_ns": 38900,
+          "p99_ns": 69500,
+          "p999_rank_ns": 119700,
+          "max_ns": 119700
+        },
+        {
+          "run": 2,
+          "min_ns": 16600,
+          "p50_ns": 36200,
+          "p95_ns": 40200,
+          "p99_ns": 53900,
+          "p999_rank_ns": 62200,
+          "max_ns": 62200
+        },
+        {
+          "run": 3,
+          "min_ns": 15300,
+          "p50_ns": 36100,
+          "p95_ns": 39000,
+          "p99_ns": 271100,
+          "p999_rank_ns": 900500,
+          "max_ns": 900500
+        },
+        {
+          "run": 4,
+          "min_ns": 35300,
+          "p50_ns": 35800,
+          "p95_ns": 40800,
+          "p99_ns": 67800,
+          "p999_rank_ns": 895300,
+          "max_ns": 895300
+        },
+        {
+          "run": 5,
+          "min_ns": 26300,
+          "p50_ns": 36300,
+          "p95_ns": 42300,
+          "p99_ns": 105300,
+          "p999_rank_ns": 142600,
+          "max_ns": 142600
+        }
+      ]
+    },
+    {
+      "scenario": "RequestCancel",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 33,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 140100,
+        "max": 144200
+      },
+      "p95_ns_range": {
+        "min": 157800,
+        "max": 197000
+      },
+      "p99_ns_range": {
+        "min": 222100,
+        "max": 1129100
+      },
+      "worst_observed_ns": 7974000,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 77500,
+          "p50_ns": 141600,
+          "p95_ns": 197000,
+          "p99_ns": 792700,
+          "p999_rank_ns": 4873400,
+          "max_ns": 4873400
+        },
+        {
+          "run": 2,
+          "min_ns": 59700,
+          "p50_ns": 140100,
+          "p95_ns": 157800,
+          "p99_ns": 222100,
+          "p999_rank_ns": 346600,
+          "max_ns": 346600
+        },
+        {
+          "run": 3,
+          "min_ns": 58400,
+          "p50_ns": 141200,
+          "p95_ns": 187200,
+          "p99_ns": 1129100,
+          "p999_rank_ns": 7974000,
+          "max_ns": 7974000
+        },
+        {
+          "run": 4,
+          "min_ns": 60500,
+          "p50_ns": 144200,
+          "p95_ns": 178100,
+          "p99_ns": 566400,
+          "p999_rank_ns": 4263200,
+          "max_ns": 4263200
+        },
+        {
+          "run": 5,
+          "min_ns": 64300,
+          "p50_ns": 140900,
+          "p95_ns": 174500,
+          "p99_ns": 368500,
+          "p999_rank_ns": 490600,
+          "max_ns": 490600
+        }
+      ]
+    },
+    {
+      "scenario": "RequestCancel",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 64,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 141300,
+        "max": 294500
+      },
+      "p95_ns_range": {
+        "min": 382000,
+        "max": 491700
+      },
+      "p99_ns_range": {
+        "min": 647900,
+        "max": 1988200
+      },
+      "worst_observed_ns": 20259100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 183100,
+          "p50_ns": 294500,
+          "p95_ns": 418400,
+          "p99_ns": 760500,
+          "p999_rank_ns": 2190200,
+          "max_ns": 2190200
+        },
+        {
+          "run": 2,
+          "min_ns": 119800,
+          "p50_ns": 287800,
+          "p95_ns": 491700,
+          "p99_ns": 948300,
+          "p999_rank_ns": 1950100,
+          "max_ns": 1950100
+        },
+        {
+          "run": 3,
+          "min_ns": 122800,
+          "p50_ns": 290100,
+          "p95_ns": 382000,
+          "p99_ns": 694600,
+          "p999_rank_ns": 1939500,
+          "max_ns": 1939500
+        },
+        {
+          "run": 4,
+          "min_ns": 120600,
+          "p50_ns": 141300,
+          "p95_ns": 459000,
+          "p99_ns": 1988200,
+          "p999_rank_ns": 20259100,
+          "max_ns": 20259100
+        },
+        {
+          "run": 5,
+          "min_ns": 161700,
+          "p50_ns": 285600,
+          "p95_ns": 384100,
+          "p99_ns": 647900,
+          "p999_rank_ns": 2074800,
+          "max_ns": 2074800
+        }
+      ]
+    },
+    {
+      "scenario": "ExactCancelTerminal",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 1,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 3200,
+        "max": 7600
+      },
+      "p95_ns_range": {
+        "min": 3400,
+        "max": 8600
+      },
+      "p99_ns_range": {
+        "min": 4200,
+        "max": 24300
+      },
+      "worst_observed_ns": 80800,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 3200,
+          "p50_ns": 7600,
+          "p95_ns": 8100,
+          "p99_ns": 9400,
+          "p999_rank_ns": 9900,
+          "max_ns": 9900
+        },
+        {
+          "run": 2,
+          "min_ns": 7200,
+          "p50_ns": 7500,
+          "p95_ns": 8100,
+          "p99_ns": 24300,
+          "p999_rank_ns": 80800,
+          "max_ns": 80800
+        },
+        {
+          "run": 3,
+          "min_ns": 7100,
+          "p50_ns": 7400,
+          "p95_ns": 8600,
+          "p99_ns": 10400,
+          "p999_rank_ns": 55200,
+          "max_ns": 55200
+        },
+        {
+          "run": 4,
+          "min_ns": 3100,
+          "p50_ns": 3200,
+          "p95_ns": 3400,
+          "p99_ns": 4200,
+          "p999_rank_ns": 12300,
+          "max_ns": 12300
+        },
+        {
+          "run": 5,
+          "min_ns": 7200,
+          "p50_ns": 7400,
+          "p95_ns": 7700,
+          "p99_ns": 8300,
+          "p999_rank_ns": 11300,
+          "max_ns": 11300
+        }
+      ]
+    },
+    {
+      "scenario": "ExactCancelTerminal",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 9,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 15700,
+        "max": 36700
+      },
+      "p95_ns_range": {
+        "min": 17700,
+        "max": 42800
+      },
+      "p99_ns_range": {
+        "min": 36900,
+        "max": 91600
+      },
+      "worst_observed_ns": 3091900,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 15400,
+          "p50_ns": 36700,
+          "p95_ns": 40900,
+          "p99_ns": 55100,
+          "p999_rank_ns": 69000,
+          "max_ns": 69000
+        },
+        {
+          "run": 2,
+          "min_ns": 15900,
+          "p50_ns": 36300,
+          "p95_ns": 38100,
+          "p99_ns": 40900,
+          "p999_rank_ns": 55100,
+          "max_ns": 55100
+        },
+        {
+          "run": 3,
+          "min_ns": 15300,
+          "p50_ns": 36500,
+          "p95_ns": 42600,
+          "p99_ns": 63200,
+          "p999_rank_ns": 166200,
+          "max_ns": 166200
+        },
+        {
+          "run": 4,
+          "min_ns": 15000,
+          "p50_ns": 15700,
+          "p95_ns": 17700,
+          "p99_ns": 36900,
+          "p999_rank_ns": 37200,
+          "max_ns": 37200
+        },
+        {
+          "run": 5,
+          "min_ns": 26800,
+          "p50_ns": 36700,
+          "p95_ns": 42800,
+          "p99_ns": 91600,
+          "p999_rank_ns": 3091900,
+          "max_ns": 3091900
+        }
+      ]
+    },
+    {
+      "scenario": "ExactCancelTerminal",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 33,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 63400,
+        "max": 144400
+      },
+      "p95_ns_range": {
+        "min": 141400,
+        "max": 254500
+      },
+      "p99_ns_range": {
+        "min": 155300,
+        "max": 991300
+      },
+      "worst_observed_ns": 1190600,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 63300,
+          "p50_ns": 144400,
+          "p95_ns": 254500,
+          "p99_ns": 395500,
+          "p999_rank_ns": 505600,
+          "max_ns": 505600
+        },
+        {
+          "run": 2,
+          "min_ns": 59900,
+          "p50_ns": 144200,
+          "p95_ns": 182400,
+          "p99_ns": 296000,
+          "p999_rank_ns": 438000,
+          "max_ns": 438000
+        },
+        {
+          "run": 3,
+          "min_ns": 64800,
+          "p50_ns": 143100,
+          "p95_ns": 221100,
+          "p99_ns": 991300,
+          "p999_rank_ns": 1060100,
+          "max_ns": 1060100
+        },
+        {
+          "run": 4,
+          "min_ns": 59300,
+          "p50_ns": 63400,
+          "p95_ns": 141400,
+          "p99_ns": 155300,
+          "p999_rank_ns": 1190600,
+          "max_ns": 1190600
+        },
+        {
+          "run": 5,
+          "min_ns": 78500,
+          "p50_ns": 142900,
+          "p95_ns": 161700,
+          "p99_ns": 197100,
+          "p999_rank_ns": 265300,
+          "max_ns": 265300
+        }
+      ]
+    },
+    {
+      "scenario": "ExactCancelTerminal",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 64,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 155000,
+        "max": 295800
+      },
+      "p95_ns_range": {
+        "min": 325900,
+        "max": 424800
+      },
+      "p99_ns_range": {
+        "min": 423300,
+        "max": 1210000
+      },
+      "worst_observed_ns": 1765300,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 123000,
+          "p50_ns": 289100,
+          "p95_ns": 410200,
+          "p99_ns": 1210000,
+          "p999_rank_ns": 1765300,
+          "max_ns": 1765300
+        },
+        {
+          "run": 2,
+          "min_ns": 120800,
+          "p50_ns": 288700,
+          "p95_ns": 334500,
+          "p99_ns": 423300,
+          "p999_rank_ns": 518400,
+          "max_ns": 518400
+        },
+        {
+          "run": 3,
+          "min_ns": 123300,
+          "p50_ns": 295800,
+          "p95_ns": 424800,
+          "p99_ns": 828100,
+          "p999_rank_ns": 1112400,
+          "max_ns": 1112400
+        },
+        {
+          "run": 4,
+          "min_ns": 121100,
+          "p50_ns": 155000,
+          "p95_ns": 325900,
+          "p99_ns": 705800,
+          "p999_rank_ns": 1634400,
+          "max_ns": 1634400
+        },
+        {
+          "run": 5,
+          "min_ns": 278400,
+          "p50_ns": 284200,
+          "p95_ns": 362300,
+          "p99_ns": 529700,
+          "p999_rank_ns": 668500,
+          "max_ns": 668500
+        }
+      ]
+    },
+    {
+      "scenario": "RiskReject",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 0,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 2000,
+        "max": 2100
+      },
+      "p95_ns_range": {
+        "min": 2200,
+        "max": 2400
+      },
+      "p99_ns_range": {
+        "min": 2600,
+        "max": 6300
+      },
+      "worst_observed_ns": 82000,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 1100,
+          "p50_ns": 2100,
+          "p95_ns": 2200,
+          "p99_ns": 3400,
+          "p999_rank_ns": 82000,
+          "max_ns": 82000
+        },
+        {
+          "run": 2,
+          "min_ns": 800,
+          "p50_ns": 2100,
+          "p95_ns": 2300,
+          "p99_ns": 3700,
+          "p999_rank_ns": 6000,
+          "max_ns": 6000
+        },
+        {
+          "run": 3,
+          "min_ns": 1900,
+          "p50_ns": 2100,
+          "p95_ns": 2400,
+          "p99_ns": 6300,
+          "p999_rank_ns": 11200,
+          "max_ns": 11200
+        },
+        {
+          "run": 4,
+          "min_ns": 800,
+          "p50_ns": 2000,
+          "p95_ns": 2400,
+          "p99_ns": 2800,
+          "p999_rank_ns": 11500,
+          "max_ns": 11500
+        },
+        {
+          "run": 5,
+          "min_ns": 1900,
+          "p50_ns": 2100,
+          "p95_ns": 2200,
+          "p99_ns": 2600,
+          "p999_rank_ns": 21100,
+          "max_ns": 21100
+        }
+      ]
+    },
+    {
+      "scenario": "RiskReject",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 8,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 7600,
+        "max": 17100
+      },
+      "p95_ns_range": {
+        "min": 18000,
+        "max": 18500
+      },
+      "p99_ns_range": {
+        "min": 20700,
+        "max": 36500
+      },
+      "worst_observed_ns": 322800,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 7200,
+          "p50_ns": 17100,
+          "p95_ns": 18500,
+          "p99_ns": 22700,
+          "p999_rank_ns": 33700,
+          "max_ns": 33700
+        },
+        {
+          "run": 2,
+          "min_ns": 16500,
+          "p50_ns": 16900,
+          "p95_ns": 18000,
+          "p99_ns": 24300,
+          "p999_rank_ns": 38300,
+          "max_ns": 38300
+        },
+        {
+          "run": 3,
+          "min_ns": 9000,
+          "p50_ns": 16900,
+          "p95_ns": 18400,
+          "p99_ns": 20700,
+          "p999_rank_ns": 37100,
+          "max_ns": 37100
+        },
+        {
+          "run": 4,
+          "min_ns": 7000,
+          "p50_ns": 7600,
+          "p95_ns": 18000,
+          "p99_ns": 23200,
+          "p999_rank_ns": 25900,
+          "max_ns": 25900
+        },
+        {
+          "run": 5,
+          "min_ns": 7100,
+          "p50_ns": 16700,
+          "p95_ns": 18000,
+          "p99_ns": 36500,
+          "p999_rank_ns": 322800,
+          "max_ns": 322800
+        }
+      ]
+    },
+    {
+      "scenario": "RiskReject",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 32,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 31600,
+        "max": 69200
+      },
+      "p95_ns_range": {
+        "min": 74800,
+        "max": 87100
+      },
+      "p99_ns_range": {
+        "min": 103400,
+        "max": 267300
+      },
+      "worst_observed_ns": 935800,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 28500,
+          "p50_ns": 69200,
+          "p95_ns": 76500,
+          "p99_ns": 103400,
+          "p999_rank_ns": 163000,
+          "max_ns": 163000
+        },
+        {
+          "run": 2,
+          "min_ns": 27200,
+          "p50_ns": 67900,
+          "p95_ns": 77000,
+          "p99_ns": 104000,
+          "p999_rank_ns": 145900,
+          "max_ns": 145900
+        },
+        {
+          "run": 3,
+          "min_ns": 59000,
+          "p50_ns": 68600,
+          "p95_ns": 87100,
+          "p99_ns": 115800,
+          "p999_rank_ns": 196900,
+          "max_ns": 196900
+        },
+        {
+          "run": 4,
+          "min_ns": 28900,
+          "p50_ns": 31600,
+          "p95_ns": 74800,
+          "p99_ns": 215900,
+          "p999_rank_ns": 398800,
+          "max_ns": 398800
+        },
+        {
+          "run": 5,
+          "min_ns": 29000,
+          "p50_ns": 68000,
+          "p95_ns": 75300,
+          "p99_ns": 267300,
+          "p999_rank_ns": 935800,
+          "max_ns": 935800
+        }
+      ]
+    },
+    {
+      "scenario": "RiskReject",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 63,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 127200,
+        "max": 132600
+      },
+      "p95_ns_range": {
+        "min": 145100,
+        "max": 278800
+      },
+      "p99_ns_range": {
+        "min": 174700,
+        "max": 692800
+      },
+      "worst_observed_ns": 3181800,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 54300,
+          "p50_ns": 132600,
+          "p95_ns": 278800,
+          "p99_ns": 692800,
+          "p999_rank_ns": 3181800,
+          "max_ns": 3181800
+        },
+        {
+          "run": 2,
+          "min_ns": 54700,
+          "p50_ns": 129400,
+          "p95_ns": 149200,
+          "p99_ns": 216500,
+          "p999_rank_ns": 500000,
+          "max_ns": 500000
+        },
+        {
+          "run": 3,
+          "min_ns": 55900,
+          "p50_ns": 128900,
+          "p95_ns": 153700,
+          "p99_ns": 186000,
+          "p999_rank_ns": 282200,
+          "max_ns": 282200
+        },
+        {
+          "run": 4,
+          "min_ns": 54200,
+          "p50_ns": 128000,
+          "p95_ns": 145100,
+          "p99_ns": 174700,
+          "p999_rank_ns": 808100,
+          "max_ns": 808100
+        },
+        {
+          "run": 5,
+          "min_ns": 53800,
+          "p50_ns": 127200,
+          "p95_ns": 189300,
+          "p99_ns": 388400,
+          "p999_rank_ns": 494600,
+          "max_ns": 494600
+        }
+      ]
+    },
+    {
+      "scenario": "InvalidEvidence",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "orders_before": 1,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 7000,
+        "max": 7500
+      },
+      "p95_ns_range": {
+        "min": 7600,
+        "max": 8900
+      },
+      "p99_ns_range": {
+        "min": 8400,
+        "max": 12900
+      },
+      "worst_observed_ns": 456100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 7200,
+          "p50_ns": 7500,
+          "p95_ns": 8900,
+          "p99_ns": 12900,
+          "p999_rank_ns": 456100,
+          "max_ns": 456100
+        },
+        {
+          "run": 2,
+          "min_ns": 3000,
+          "p50_ns": 7000,
+          "p95_ns": 7600,
+          "p99_ns": 8400,
+          "p999_rank_ns": 10900,
+          "max_ns": 10900
+        },
+        {
+          "run": 3,
+          "min_ns": 7000,
+          "p50_ns": 7200,
+          "p95_ns": 7800,
+          "p99_ns": 10700,
+          "p999_rank_ns": 63600,
+          "max_ns": 63600
+        },
+        {
+          "run": 4,
+          "min_ns": 4000,
+          "p50_ns": 7300,
+          "p95_ns": 8200,
+          "p99_ns": 11500,
+          "p999_rank_ns": 12200,
+          "max_ns": 12200
+        },
+        {
+          "run": 5,
+          "min_ns": 5000,
+          "p50_ns": 7100,
+          "p95_ns": 7700,
+          "p99_ns": 10000,
+          "p999_rank_ns": 25600,
+          "max_ns": 25600
+        }
+      ]
+    },
+    {
+      "scenario": "InvalidEvidence",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "orders_before": 9,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 35700,
+        "max": 37200
+      },
+      "p95_ns_range": {
+        "min": 38300,
+        "max": 44400
+      },
+      "p99_ns_range": {
+        "min": 40800,
+        "max": 71000
+      },
+      "worst_observed_ns": 166100,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 15800,
+          "p50_ns": 35700,
+          "p95_ns": 38300,
+          "p99_ns": 40800,
+          "p999_rank_ns": 56900,
+          "max_ns": 56900
+        },
+        {
+          "run": 2,
+          "min_ns": 14900,
+          "p50_ns": 35800,
+          "p95_ns": 38900,
+          "p99_ns": 50100,
+          "p999_rank_ns": 157800,
+          "max_ns": 157800
+        },
+        {
+          "run": 3,
+          "min_ns": 15400,
+          "p50_ns": 35900,
+          "p95_ns": 40400,
+          "p99_ns": 56100,
+          "p999_rank_ns": 67100,
+          "max_ns": 67100
+        },
+        {
+          "run": 4,
+          "min_ns": 18300,
+          "p50_ns": 37200,
+          "p95_ns": 44400,
+          "p99_ns": 71000,
+          "p999_rank_ns": 166100,
+          "max_ns": 166100
+        },
+        {
+          "run": 5,
+          "min_ns": 24000,
+          "p50_ns": 35800,
+          "p95_ns": 39400,
+          "p99_ns": 51200,
+          "p999_rank_ns": 68500,
+          "max_ns": 68500
+        }
+      ]
+    },
+    {
+      "scenario": "InvalidEvidence",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "orders_before": 33,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 138100,
+        "max": 144300
+      },
+      "p95_ns_range": {
+        "min": 153900,
+        "max": 246500
+      },
+      "p99_ns_range": {
+        "min": 190600,
+        "max": 388800
+      },
+      "worst_observed_ns": 2097300,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 60600,
+          "p50_ns": 140900,
+          "p95_ns": 173100,
+          "p99_ns": 388800,
+          "p999_rank_ns": 2097300,
+          "max_ns": 2097300
+        },
+        {
+          "run": 2,
+          "min_ns": 58200,
+          "p50_ns": 138100,
+          "p95_ns": 153900,
+          "p99_ns": 217400,
+          "p999_rank_ns": 445600,
+          "max_ns": 445600
+        },
+        {
+          "run": 3,
+          "min_ns": 57500,
+          "p50_ns": 138600,
+          "p95_ns": 156100,
+          "p99_ns": 264200,
+          "p999_rank_ns": 338700,
+          "max_ns": 338700
+        },
+        {
+          "run": 4,
+          "min_ns": 60000,
+          "p50_ns": 144300,
+          "p95_ns": 161200,
+          "p99_ns": 190600,
+          "p999_rank_ns": 408700,
+          "max_ns": 408700
+        },
+        {
+          "run": 5,
+          "min_ns": 58700,
+          "p50_ns": 138600,
+          "p95_ns": 246500,
+          "p99_ns": 308500,
+          "p999_rank_ns": 426700,
+          "max_ns": 426700
+        }
+      ]
+    },
+    {
+      "scenario": "InvalidEvidence",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "orders_before": 64,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 280700,
+        "max": 289300
+      },
+      "p95_ns_range": {
+        "min": 327300,
+        "max": 645600
+      },
+      "p99_ns_range": {
+        "min": 407200,
+        "max": 1654100
+      },
+      "worst_observed_ns": 5499600,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 76000,
+          "p50_ns": 282700,
+          "p95_ns": 645600,
+          "p99_ns": 1654100,
+          "p999_rank_ns": 5499600,
+          "max_ns": 5499600
+        },
+        {
+          "run": 2,
+          "min_ns": 116900,
+          "p50_ns": 281800,
+          "p95_ns": 414500,
+          "p99_ns": 567300,
+          "p999_rank_ns": 716300,
+          "max_ns": 716300
+        },
+        {
+          "run": 3,
+          "min_ns": 149900,
+          "p50_ns": 284600,
+          "p95_ns": 327300,
+          "p99_ns": 408400,
+          "p999_rank_ns": 528500,
+          "max_ns": 528500
+        },
+        {
+          "run": 4,
+          "min_ns": 122700,
+          "p50_ns": 289300,
+          "p95_ns": 340100,
+          "p99_ns": 407200,
+          "p999_rank_ns": 593000,
+          "max_ns": 593000
+        },
+        {
+          "run": 5,
+          "min_ns": 133600,
+          "p50_ns": 280700,
+          "p95_ns": 336800,
+          "p99_ns": 537100,
+          "p999_rank_ns": 640600,
+          "max_ns": 640600
+        }
+      ]
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "filled",
+      "background_orders": 0,
+      "orders_before": 0,
+      "trades_before": 0,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 3500,
+        "max": 3500
+      },
+      "p95_ns_range": {
+        "min": 3600,
+        "max": 3700
+      },
+      "p99_ns_range": {
+        "min": 3800,
+        "max": 4300
+      },
+      "worst_observed_ns": 6900,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 1400,
+          "p50_ns": 3500,
+          "p95_ns": 3700,
+          "p99_ns": 4300,
+          "p999_rank_ns": 4400,
+          "max_ns": 4400
+        },
+        {
+          "run": 2,
+          "min_ns": 3400,
+          "p50_ns": 3500,
+          "p95_ns": 3600,
+          "p99_ns": 3900,
+          "p999_rank_ns": 4400,
+          "max_ns": 4400
+        },
+        {
+          "run": 3,
+          "min_ns": 3400,
+          "p50_ns": 3500,
+          "p95_ns": 3700,
+          "p99_ns": 3800,
+          "p999_rank_ns": 4000,
+          "max_ns": 4000
+        },
+        {
+          "run": 4,
+          "min_ns": 1400,
+          "p50_ns": 3500,
+          "p95_ns": 3600,
+          "p99_ns": 4100,
+          "p999_rank_ns": 6900,
+          "max_ns": 6900
+        },
+        {
+          "run": 5,
+          "min_ns": 3400,
+          "p50_ns": 3500,
+          "p95_ns": 3600,
+          "p99_ns": 3800,
+          "p999_rank_ns": 4200,
+          "max_ns": 4200
+        }
+      ]
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "filled",
+      "background_orders": 8,
+      "orders_before": 8,
+      "trades_before": 8,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 44200,
+        "max": 46000
+      },
+      "p95_ns_range": {
+        "min": 47900,
+        "max": 66100
+      },
+      "p99_ns_range": {
+        "min": 64400,
+        "max": 223700
+      },
+      "worst_observed_ns": 281800,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 12100,
+          "p50_ns": 44200,
+          "p95_ns": 48300,
+          "p99_ns": 223700,
+          "p999_rank_ns": 281800,
+          "max_ns": 281800
+        },
+        {
+          "run": 2,
+          "min_ns": 28000,
+          "p50_ns": 46000,
+          "p95_ns": 66100,
+          "p99_ns": 81100,
+          "p999_rank_ns": 135900,
+          "max_ns": 135900
+        },
+        {
+          "run": 3,
+          "min_ns": 44500,
+          "p50_ns": 45400,
+          "p95_ns": 47900,
+          "p99_ns": 64400,
+          "p999_rank_ns": 73800,
+          "max_ns": 73800
+        },
+        {
+          "run": 4,
+          "min_ns": 19900,
+          "p50_ns": 45900,
+          "p95_ns": 54000,
+          "p99_ns": 65400,
+          "p999_rank_ns": 243100,
+          "max_ns": 243100
+        },
+        {
+          "run": 5,
+          "min_ns": 19200,
+          "p50_ns": 45700,
+          "p95_ns": 49200,
+          "p99_ns": 74600,
+          "p999_rank_ns": 75000,
+          "max_ns": 75000
+        }
+      ]
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "filled",
+      "background_orders": 32,
+      "orders_before": 32,
+      "trades_before": 32,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 192200,
+        "max": 201200
+      },
+      "p95_ns_range": {
+        "min": 213800,
+        "max": 360000
+      },
+      "p99_ns_range": {
+        "min": 233700,
+        "max": 698400
+      },
+      "worst_observed_ns": 1319800,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 81200,
+          "p50_ns": 196600,
+          "p95_ns": 360000,
+          "p99_ns": 599000,
+          "p999_rank_ns": 1319800,
+          "max_ns": 1319800
+        },
+        {
+          "run": 2,
+          "min_ns": 82400,
+          "p50_ns": 194800,
+          "p95_ns": 213800,
+          "p99_ns": 233700,
+          "p999_rank_ns": 535000,
+          "max_ns": 535000
+        },
+        {
+          "run": 3,
+          "min_ns": 103300,
+          "p50_ns": 192200,
+          "p95_ns": 214000,
+          "p99_ns": 374400,
+          "p999_rank_ns": 444900,
+          "max_ns": 444900
+        },
+        {
+          "run": 4,
+          "min_ns": 87000,
+          "p50_ns": 201200,
+          "p95_ns": 282100,
+          "p99_ns": 409500,
+          "p999_rank_ns": 569500,
+          "max_ns": 569500
+        },
+        {
+          "run": 5,
+          "min_ns": 123800,
+          "p50_ns": 195400,
+          "p95_ns": 346200,
+          "p99_ns": 698400,
+          "p999_rank_ns": 790400,
+          "max_ns": 790400
+        }
+      ]
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "filled",
+      "background_orders": 63,
+      "orders_before": 63,
+      "trades_before": 63,
+      "samples_per_run": 200,
+      "p50_ns_range": {
+        "min": 411600,
+        "max": 416400
+      },
+      "p95_ns_range": {
+        "min": 480700,
+        "max": 672600
+      },
+      "p99_ns_range": {
+        "min": 675800,
+        "max": 965600
+      },
+      "worst_observed_ns": 2508600,
+      "p999_supported": false,
+      "runs": [
+        {
+          "run": 1,
+          "min_ns": 118400,
+          "p50_ns": 414600,
+          "p95_ns": 658000,
+          "p99_ns": 913900,
+          "p999_rank_ns": 2352500,
+          "max_ns": 2352500
+        },
+        {
+          "run": 2,
+          "min_ns": 176900,
+          "p50_ns": 412300,
+          "p95_ns": 591500,
+          "p99_ns": 735400,
+          "p999_rank_ns": 897100,
+          "max_ns": 897100
+        },
+        {
+          "run": 3,
+          "min_ns": 282000,
+          "p50_ns": 412000,
+          "p95_ns": 508800,
+          "p99_ns": 772300,
+          "p999_rank_ns": 1230400,
+          "max_ns": 1230400
+        },
+        {
+          "run": 4,
+          "min_ns": 171700,
+          "p50_ns": 411600,
+          "p95_ns": 480700,
+          "p99_ns": 675800,
+          "p999_rank_ns": 2508600,
+          "max_ns": 2508600
+        },
+        {
+          "run": 5,
+          "min_ns": 224800,
+          "p50_ns": 416400,
+          "p95_ns": 672600,
+          "p99_ns": 965600,
+          "p999_rank_ns": 1353700,
+          "max_ns": 1353700
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+    "schema":  "p03.core-path-provenance.v1",
+    "head":  "448f2354c9b65d591f788def9f718f8bc693e4d9",
+    "dirty_tracked_files":  [
+                                "project03/CMakeLists.txt"
+                            ],
+    "untracked_files":  [
+                            "project03/diagnostics/core_path_benchmark.cpp",
+                            "project03/scripts/capture-core-path-baseline.ps1",
+                            "project03/scripts/check-core-path-benchmark.cjs"
+                        ],
+    "build_run":  "2026-12-02-path-release-02",
+    "build_status_sha256":  "a93da4e5dc59a17a084515e223233c1d25b705ef12eab1b84255c0cc596322d1",
+    "toolchain":  {
+                      "installation":  "D:\\新言的vs2022",
+                      "version":  "17.14.37516.0",
+                      "generator":  "NMake Makefiles",
+                      "configuration":  "Release"
+                  },
+    "cmake_cache":  [
+                        "CMAKE_BUILD_TYPE:STRING=Release",
+                        "CMAKE_CXX_COMPILER:FILEPATH=D:/新言的vs2022/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+                        "CMAKE_CXX_FLAGS:STRING=/DWIN32 /D_WINDOWS /EHsc",
+                        "CMAKE_CXX_FLAGS_DEBUG:STRING=/Zi /Ob0 /Od /RTC1",
+                        "CMAKE_CXX_FLAGS_MINSIZEREL:STRING=/O1 /Ob1 /DNDEBUG",
+                        "CMAKE_CXX_FLAGS_RELEASE:STRING=/O2 /Ob2 /DNDEBUG",
+                        "CMAKE_CXX_FLAGS_RELWITHDEBINFO:STRING=/Zi /O2 /Ob1 /DNDEBUG",
+                        "CMAKE_EXE_LINKER_FLAGS:STRING=/machine:x64",
+                        "CMAKE_EXE_LINKER_FLAGS_DEBUG:STRING=/debug /INCREMENTAL",
+                        "CMAKE_EXE_LINKER_FLAGS_MINSIZEREL:STRING=/INCREMENTAL:NO",
+                        "CMAKE_EXE_LINKER_FLAGS_RELEASE:STRING=/INCREMENTAL:NO",
+                        "CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO:STRING=/debug /INCREMENTAL",
+                        "P03_SANITIZE:BOOL=OFF",
+                        "CMAKE_CXX_COMPILER-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS_DEBUG-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS_RELEASE-ADVANCED:INTERNAL=1",
+                        "CMAKE_CXX_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS_DEBUG-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS_MINSIZEREL-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS_RELEASE-ADVANCED:INTERNAL=1",
+                        "CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1"
+                    ],
+    "generated_flag_files":  [
+                                 "benchmark-flags.make",
+                                 "core-flags.make",
+                                 "CMakeCXXCompiler.cmake"
+                             ],
+    "compiler_identity":  [
+                              "set(CMAKE_CXX_COMPILER \"D:/新言的vs2022/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe\")",
+                              "set(CMAKE_CXX_COMPILER_ID \"MSVC\")",
+                              "set(CMAKE_CXX_COMPILER_VERSION \"19.44.35228.0\")",
+                              "set(CMAKE_CXX_COMPILER_FRONTEND_VARIANT \"MSVC\")"
+                          ],
+    "node_runtime":  "D:\\Microsoft VS Code\\Code.exe",
+    "electron_node":  true,
+    "measurement_mode":  "latency only; no allocation interception or CPU profiling",
+    "source_archive":  "evidence-local/2026-12-02-path-release-02/source",
+    "source_manifest_sha256":  "d766d12c8ed7608b67c14e1bf9cd1e9bc7c54ca9ac6d0d0f22e0db8c21b66112",
+    "binary_sha256":  "825e01f6d93044ca558cc7ad88aa71c016914520d40b3840d91134c6203401a8",
+    "unimplemented_metrics":  [
+                                  "orders/events open-loop throughput",
+                                  "allocation counts/bytes",
+                                  "cycles/instructions/IPC/cache misses",
+                                  "queue wait/depth",
+                                  "real Journal wait",
+                                  "complete t0-t7"
+                              ]
+}

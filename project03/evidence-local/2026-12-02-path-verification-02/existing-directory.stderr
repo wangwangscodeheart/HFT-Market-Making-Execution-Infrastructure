@@ -1,0 +1,7 @@
+Output directory exists; use a fresh OutputName
+����λ�� D:\HFT Market Making & Execution Infrastructure\project03\scripts\capture-core-path-baseline.ps1:18 �ַ�: 47
++ ... neDirectory){throw 'Output directory exists; use a fresh OutputName'}
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Output director...resh OutputName:String) [], RuntimeException
+    + FullyQualifiedErrorId : Output directory exists; use a fresh OutputName
+ 

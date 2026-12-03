@@ -1,0 +1,197 @@
+[
+    {
+        "label":  "debug-smoke",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-debug-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--warmup",
+                          "1",
+                          "--samples",
+                          "2"
+                      ],
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "started_utc":  "2026-12-02T08:21:49.3834950Z",
+        "finished_utc":  "2026-12-02T08:21:58.5857683Z"
+    },
+    {
+        "label":  "debug-raw-validation",
+        "file":  "D:\\Microsoft VS Code\\Code.exe",
+        "arguments":  [
+                          "project03/scripts/check-core-path-benchmark.cjs",
+                          "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-verification-02\\debug-smoke.stdout"
+                      ],
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "started_utc":  "2026-12-02T08:21:58.6966740Z",
+        "finished_utc":  "2026-12-02T08:21:59.0160699Z"
+    },
+    {
+        "label":  "2026-12-02-path-debug-02-contract",
+        "file":  "D:\\Microsoft VS Code\\Code.exe",
+        "arguments":  [
+                          "project03/scripts/m1a-contract-gate.cjs",
+                          "2026-12-02-path-debug-02"
+                      ],
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "started_utc":  "2026-12-02T08:21:59.0251389Z",
+        "finished_utc":  "2026-12-02T08:21:59.6583615Z"
+    },
+    {
+        "label":  "2026-12-02-path-debug-02-evidence",
+        "file":  "D:\\Microsoft VS Code\\Code.exe",
+        "arguments":  [
+                          "project03/scripts/check-evidence.cjs",
+                          "2026-12-02-path-debug-02"
+                      ],
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "started_utc":  "2026-12-02T08:21:59.6608012Z",
+        "finished_utc":  "2026-12-02T08:22:00.1903892Z"
+    },
+    {
+        "label":  "2026-12-02-path-release-02-contract",
+        "file":  "D:\\Microsoft VS Code\\Code.exe",
+        "arguments":  [
+                          "project03/scripts/m1a-contract-gate.cjs",
+                          "2026-12-02-path-release-02"
+                      ],
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "started_utc":  "2026-12-02T08:22:00.1923916Z",
+        "finished_utc":  "2026-12-02T08:22:00.7043665Z"
+    },
+    {
+        "label":  "2026-12-02-path-release-02-evidence",
+        "file":  "D:\\Microsoft VS Code\\Code.exe",
+        "arguments":  [
+                          "project03/scripts/check-evidence.cjs",
+                          "2026-12-02-path-release-02"
+                      ],
+        "expected_exit":  0,
+        "actual_exit":  0,
+        "started_utc":  "2026-12-02T08:22:00.7067618Z",
+        "finished_utc":  "2026-12-02T08:22:01.1980580Z"
+    },
+    {
+        "label":  "negative-0",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--unknown",
+                          "1"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:01.2302270Z",
+        "finished_utc":  "2026-12-02T08:22:01.4702882Z"
+    },
+    {
+        "label":  "negative-1",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--samples"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:01.4823017Z",
+        "finished_utc":  "2026-12-02T08:22:01.5760584Z"
+    },
+    {
+        "label":  "negative-2",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--samples",
+                          "2",
+                          "--samples",
+                          "3"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:01.5820391Z",
+        "finished_utc":  "2026-12-02T08:22:01.6569197Z"
+    },
+    {
+        "label":  "negative-3",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--samples",
+                          "0"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:01.6619224Z",
+        "finished_utc":  "2026-12-02T08:22:01.7603367Z"
+    },
+    {
+        "label":  "negative-4",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--warmup",
+                          "-1"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:01.7643392Z",
+        "finished_utc":  "2026-12-02T08:22:01.8496027Z"
+    },
+    {
+        "label":  "negative-5",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--samples",
+                          "1.5"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:01.8536039Z",
+        "finished_utc":  "2026-12-02T08:22:01.9357155Z"
+    },
+    {
+        "label":  "negative-6",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--samples",
+                          "999999999999999999999999999"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:01.9407139Z",
+        "finished_utc":  "2026-12-02T08:22:02.0303737Z"
+    },
+    {
+        "label":  "negative-7",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--samples",
+                          "10001"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:02.0352992Z",
+        "finished_utc":  "2026-12-02T08:22:02.1135475Z"
+    },
+    {
+        "label":  "negative-8",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--warmup",
+                          "1001"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:02.1198244Z",
+        "finished_utc":  "2026-12-02T08:22:02.2125027Z"
+    },
+    {
+        "label":  "negative-9",
+        "file":  "D:\\HFT Market Making \u0026 Execution Infrastructure\\project03\\evidence-local\\2026-12-02-path-release-02\\build\\p03_core_path_benchmark.exe",
+        "arguments":  [
+                          "--samples",
+                          "2x"
+                      ],
+        "expected_exit":  2,
+        "actual_exit":  2,
+        "started_utc":  "2026-12-02T08:22:02.2202713Z",
+        "finished_utc":  "2026-12-02T08:22:02.3062295Z"
+    }
+]

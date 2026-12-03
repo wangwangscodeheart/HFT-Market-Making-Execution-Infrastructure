@@ -1,0 +1,7 @@
+Completed Release build required
+����λ�� D:\HFT Market Making & Execution Infrastructure\project03\scripts\capture-core-allocation.ps1:23 �ַ�: 148
++ ... onfiguration -ne 'Release'){throw 'Completed Release build required'}
++                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Completed Release build required:String) [], RuntimeException
+    + FullyQualifiedErrorId : Completed Release build required
+ 

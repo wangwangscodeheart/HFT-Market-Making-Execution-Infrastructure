@@ -1,0 +1,705 @@
+{
+  "schema": "p03.allocation-summary.v1",
+  "source_manifest_sha256": "171b51f13f0f1ff304184cef178239e364c7f04419ca7fee19b17b58fa189e23",
+  "binary_sha256": "b961d21801aa604dd906b02f43dee8439a731100b7392e4a761a63e2af8c7482",
+  "repeats": 5,
+  "profiles": 20,
+  "measured_steps": 2000,
+  "meter_selftest": {
+    "controls": 20,
+    "checks": 70
+  },
+  "all_profiles_stable_across_processes": true,
+  "measurement": "Current-thread replaceable C++ allocation invocations and requested bytes per complete CoreLoop::step",
+  "not_measured": [
+    "latency",
+    "malloc calls",
+    "allocator overhead",
+    "live heap",
+    "peak heap",
+    "RSS",
+    "production throughput"
+  ],
+  "results": [
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 14,
+          "max": 14
+        },
+        "allocated_bytes": {
+          "min": 1712,
+          "max": 1712
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 14,
+          "max": 14
+        }
+      }
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 111,
+          "max": 111
+        },
+        "allocated_bytes": {
+          "min": 11824,
+          "max": 11824
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 111,
+          "max": 111
+        }
+      }
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 399,
+          "max": 399
+        },
+        "allocated_bytes": {
+          "min": 42160,
+          "max": 42160
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 399,
+          "max": 399
+        }
+      }
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 771,
+          "max": 771
+        },
+        "allocated_bytes": {
+          "min": 81344,
+          "max": 81344
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 771,
+          "max": 771
+        }
+      }
+    },
+    {
+      "scenario": "SubmitOrder",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 35,
+          "max": 35
+        },
+        "allocated_bytes": {
+          "min": 3496,
+          "max": 3496
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 25,
+          "max": 25
+        }
+      }
+    },
+    {
+      "scenario": "SubmitOrder",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 140,
+          "max": 140
+        },
+        "allocated_bytes": {
+          "min": 14720,
+          "max": 14720
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 131,
+          "max": 131
+        }
+      }
+    },
+    {
+      "scenario": "SubmitOrder",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 452,
+          "max": 452
+        },
+        "allocated_bytes": {
+          "min": 48416,
+          "max": 48416
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 443,
+          "max": 443
+        }
+      }
+    },
+    {
+      "scenario": "SubmitOrder",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 855,
+          "max": 855
+        },
+        "allocated_bytes": {
+          "min": 91936,
+          "max": 91936
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 846,
+          "max": 846
+        }
+      }
+    },
+    {
+      "scenario": "DuplicateTrade",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 19,
+          "max": 19
+        },
+        "allocated_bytes": {
+          "min": 2736,
+          "max": 2736
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 19,
+          "max": 19
+        }
+      }
+    },
+    {
+      "scenario": "DuplicateTrade",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 91,
+          "max": 91
+        },
+        "allocated_bytes": {
+          "min": 10992,
+          "max": 10992
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 91,
+          "max": 91
+        }
+      }
+    },
+    {
+      "scenario": "DuplicateTrade",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 307,
+          "max": 307
+        },
+        "allocated_bytes": {
+          "min": 35760,
+          "max": 35760
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 307,
+          "max": 307
+        }
+      }
+    },
+    {
+      "scenario": "DuplicateTrade",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 586,
+          "max": 586
+        },
+        "allocated_bytes": {
+          "min": 67752,
+          "max": 67752
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 586,
+          "max": 586
+        }
+      }
+    },
+    {
+      "scenario": "RiskReject",
+      "background_state": "unfilled",
+      "background_orders": 0,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 8,
+          "max": 8
+        },
+        "allocated_bytes": {
+          "min": 1320,
+          "max": 1320
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 8,
+          "max": 8
+        }
+      }
+    },
+    {
+      "scenario": "RiskReject",
+      "background_state": "unfilled",
+      "background_orders": 8,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 81,
+          "max": 81
+        },
+        "allocated_bytes": {
+          "min": 9576,
+          "max": 9576
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 81,
+          "max": 81
+        }
+      }
+    },
+    {
+      "scenario": "RiskReject",
+      "background_state": "unfilled",
+      "background_orders": 32,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 297,
+          "max": 297
+        },
+        "allocated_bytes": {
+          "min": 34344,
+          "max": 34344
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 297,
+          "max": 297
+        }
+      }
+    },
+    {
+      "scenario": "RiskReject",
+      "background_state": "unfilled",
+      "background_orders": 63,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 576,
+          "max": 576
+        },
+        "allocated_bytes": {
+          "min": 66336,
+          "max": 66336
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 576,
+          "max": 576
+        }
+      }
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "filled",
+      "background_orders": 0,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 14,
+          "max": 14
+        },
+        "allocated_bytes": {
+          "min": 1712,
+          "max": 1712
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 14,
+          "max": 14
+        }
+      }
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "filled",
+      "background_orders": 8,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 159,
+          "max": 159
+        },
+        "allocated_bytes": {
+          "min": 16368,
+          "max": 16368
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 159,
+          "max": 159
+        }
+      }
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "filled",
+      "background_orders": 32,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 591,
+          "max": 591
+        },
+        "allocated_bytes": {
+          "min": 60336,
+          "max": 60336
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 591,
+          "max": 591
+        }
+      }
+    },
+    {
+      "scenario": "ReferenceMark",
+      "background_state": "filled",
+      "background_orders": 63,
+      "observations": 100,
+      "stable_across_processes": true,
+      "counter_variants": 1,
+      "ranges": {
+        "allocation_calls": {
+          "min": 1149,
+          "max": 1149
+        },
+        "allocated_bytes": {
+          "min": 117024,
+          "max": 117024
+        },
+        "failed_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "aligned_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "zero_size_calls": {
+          "min": 0,
+          "max": 0
+        },
+        "deallocation_calls": {
+          "min": 1149,
+          "max": 1149
+        }
+      }
+    }
+  ]
+}

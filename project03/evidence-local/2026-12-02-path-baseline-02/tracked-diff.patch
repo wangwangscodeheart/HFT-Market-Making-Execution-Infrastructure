@@ -1,0 +1,13 @@
+diff --git a/project03/CMakeLists.txt b/project03/CMakeLists.txt
+index afc65ee..16553aa 100644
+--- a/project03/CMakeLists.txt
++++ b/project03/CMakeLists.txt
+@@ -41,6 +41,8 @@ add_executable(p03_core_step_benchmark diagnostics/core_step_benchmark.cpp)
+ target_link_libraries(p03_core_step_benchmark PRIVATE p03_core)
+ add_executable(p03_core_state_benchmark diagnostics/core_state_benchmark.cpp)
+ target_link_libraries(p03_core_state_benchmark PRIVATE p03_core)
++add_executable(p03_core_path_benchmark diagnostics/core_path_benchmark.cpp)
++target_link_libraries(p03_core_path_benchmark PRIVATE p03_core)
+ add_executable(p03_funds_view_benchmark diagnostics/funds_view_benchmark.cpp)
+ target_link_libraries(p03_funds_view_benchmark PRIVATE p03_core)
+ 

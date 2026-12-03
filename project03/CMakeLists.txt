@@ -41,6 +41,12 @@ add_executable(p03_core_step_benchmark diagnostics/core_step_benchmark.cpp)
 target_link_libraries(p03_core_step_benchmark PRIVATE p03_core)
 add_executable(p03_core_state_benchmark diagnostics/core_state_benchmark.cpp)
 target_link_libraries(p03_core_state_benchmark PRIVATE p03_core)
+add_executable(p03_core_path_benchmark diagnostics/core_path_benchmark.cpp)
+target_link_libraries(p03_core_path_benchmark PRIVATE p03_core)
+# Allocation interception belongs only to this diagnostic executable, never p03_core.
+add_executable(p03_core_allocation_probe diagnostics/core_allocation_probe.cpp
+    diagnostics/allocation_meter.cpp diagnostics/allocation_meter_selftest.cpp)
+target_link_libraries(p03_core_allocation_probe PRIVATE p03_core Threads::Threads)
 add_executable(p03_funds_view_benchmark diagnostics/funds_view_benchmark.cpp)
 target_link_libraries(p03_funds_view_benchmark PRIVATE p03_core)
 

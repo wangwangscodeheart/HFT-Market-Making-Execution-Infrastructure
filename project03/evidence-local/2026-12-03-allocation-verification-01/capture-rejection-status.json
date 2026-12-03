@@ -1,0 +1,21 @@
+{
+    "schema":  "p03.allocation-capture-rejections.v1",
+    "state":  "completed",
+    "records":  [
+                    {
+                        "label":  "capture-existing-output",
+                        "arguments":  "-NoProfile -ExecutionPolicy Bypass -File project03/scripts/capture-core-allocation.ps1 -BuildRun 2026-12-03-allocation-release-01 -OutputName 2026-12-03-allocation-capture-01 -NodeExecutable \"D:\\Microsoft VS Code\\Code.exe\" -ElectronNode",
+                        "expected_exit":  1,
+                        "actual_exit":  1
+                    },
+                    {
+                        "label":  "capture-debug-build",
+                        "arguments":  "-NoProfile -ExecutionPolicy Bypass -File project03/scripts/capture-core-allocation.ps1 -BuildRun 2026-12-03-allocation-debug-01 -OutputName 2026-12-03-allocation-debug-rejected-01 -NodeExecutable \"D:\\Microsoft VS Code\\Code.exe\" -ElectronNode",
+                        "expected_exit":  1,
+                        "actual_exit":  1
+                    }
+                ],
+    "existing_capture_file_count":  42,
+    "existing_capture_unchanged":  true,
+    "debug_output_not_created":  true
+}
