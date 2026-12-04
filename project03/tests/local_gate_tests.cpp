@@ -102,3 +102,18 @@ TEST_CASE(GATE_real_thread_heartbeat_renewal_and_commit_expiry_share_one_lock){
     sync.arrive_and_wait();const auto beat=gate.heartbeat(base+std::chrono::milliseconds(5));sync.arrive_and_wait();const auto result=adapter.get();
     CHECK_EQ(beat,Error::None);CHECK_EQ(result.first,Error::None);CHECK_EQ(result.second,Error::Halted);CHECK(gate.snapshot().quiesced);
 }
+
+TEST_CASE(GATE_closed_inbox_is_not_reclassified_as_report_loss){
+    LocalDispatchGate gate(profile());LocalCriticalInbox<int> inbox(1,gate);inbox.close();
+    const auto before=gate.snapshot();CHECK(!before.open);CHECK_EQ(before.reasons&static_cast<std::uint32_t>(LocalGateReason::Kill),static_cast<std::uint32_t>(LocalGateReason::Kill));
+    CHECK_EQ(before.reasons&static_cast<std::uint32_t>(LocalGateReason::ReportLoss),0U);
+    CHECK_EQ(inbox.try_deliver(7),QueueResult::Closed);
+    const auto after=gate.snapshot();CHECK_EQ(after.reasons,before.reasons);CHECK_EQ(after.loss.value,before.loss.value);
+    CHECK_EQ(inbox.try_receive().result,QueueResult::Closed);
+}
+TEST_CASE(GATE_full_inbox_still_records_report_loss_after_closed_change){
+    LocalDispatchGate gate(profile());LocalCriticalInbox<int> inbox(1,gate);
+    CHECK_EQ(inbox.try_deliver(1),QueueResult::Success);CHECK_EQ(inbox.try_deliver(2),QueueResult::Full);
+    CHECK(!gate.snapshot().open);CHECK((gate.snapshot().reasons&static_cast<std::uint32_t>(LocalGateReason::ReportLoss))!=0);
+    CHECK_EQ(gate.snapshot().loss.value,1U);CHECK_EQ(*inbox.try_receive().value,1);
+}

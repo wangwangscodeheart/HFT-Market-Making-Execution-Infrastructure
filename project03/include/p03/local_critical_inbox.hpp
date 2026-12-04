@@ -9,7 +9,9 @@ public:
     LocalCriticalInbox(std::size_t capacity,LocalDispatchGate& gate):queue_(capacity),gate_(gate){}
     QueueResult try_deliver(T&& message){
         const auto result=queue_.try_push(std::move(message));
-        if(result!=QueueResult::Success)gate_.close(LocalGateReason::ReportLoss);
+        // Closed is an explicit shutdown signal handled by the adapter; only a
+        // capacity failure is a report-loss event at this boundary.
+        if(result==QueueResult::Full)gate_.close(LocalGateReason::ReportLoss);
         return result;
     }
     QueuePop<T> try_receive(){return queue_.try_pop();}

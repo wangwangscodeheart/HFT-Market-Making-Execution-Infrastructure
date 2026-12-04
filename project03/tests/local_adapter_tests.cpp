@@ -3,6 +3,7 @@
 #include "p03/local_query_review.hpp"
 #include "../examples/quote_runner_scenario.hpp"
 using namespace fixture;
+namespace p03 { struct LocalAdapterTestPeer { static void deliver(LocalAdapterSession& session,LocalAdapterOutcome outcome){session.reports_.try_deliver(std::move(outcome));} static void set_next_sequence(LocalAdapterSession& session,std::uint64_t sequence){session.next_sequence_=sequence;session.ingress_=LocalIngressTracker(session.session_id_,sequence);} static void close_reports(LocalAdapterSession& session){session.reports_.close();} static Error deliver_outcome(LocalAdapterSession& session,LocalAdapterOutcome outcome){return session.deliver_outcome(std::move(outcome));} }; }
 namespace {
 bool await_working(LocalAdapterSession& session,CoreLoop& core,std::size_t count,LogicalTime at){
     const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(3);
@@ -24,8 +25,8 @@ TEST_CASE(ADAPTER_core_accepted_identity_crosses_thread_and_independent_peer_que
     CHECK(sent.core.applied);CHECK(sent.core.order);CHECK_EQ(sent.dispatch,Error::None);CHECK(sent.permit);
     const auto reservation=core.state().orders.at(*sent.core.order).reservation();CHECK(reservation.valid());
     session.start();const auto& query=session.finish();CHECK(query.snapshot);CHECK_EQ(query.snapshot->orders.size(),1U);
-    auto outcome=session.receive();CHECK_EQ(outcome.result,QueueResult::Success);CHECK(outcome.value->called);CHECK_EQ(outcome.value->order,*sent.core.order);CHECK_EQ(outcome.value->permit,*sent.permit);
-    apply_outcome(core,*outcome.value,2);CHECK_EQ(session.receive().result,QueueResult::Empty);
+    auto outcome=session.receive();CHECK_EQ(outcome.queue,QueueResult::Success);CHECK(outcome.value->called);CHECK_EQ(outcome.value->order,*sent.core.order);CHECK_EQ(outcome.value->permit,*sent.permit);
+    apply_outcome(core,*outcome.value,2);CHECK_EQ(session.receive().queue,QueueResult::Empty);
     CHECK_EQ(compare_local_query_with_core(query,query.snapshot->query,c.peer,core).status,LocalQueryStatus::Complete);
     CHECK(session.gate_snapshot().quiesced);CHECK(core.invariant());
 }
@@ -49,7 +50,7 @@ TEST_CASE(ADAPTER_report_overflow_stops_next_claim_and_drain_cannot_reopen){
     for(int i=0;i<3;++i)CHECK_EQ(session.submit(request(core,Side::Buy,499-i),static_cast<LogicalTime>(i+1)).dispatch,Error::None);
     const auto& query=session.finish();CHECK_EQ(query.snapshot->orders.size(),2U);CHECK(session.gate_snapshot().loss.value>=1);CHECK(!session.gate_snapshot().open);
     auto outcome=session.receive();CHECK(outcome.value);CHECK(outcome.value->called);apply_outcome(core,*outcome.value,4);
-    CHECK_EQ(session.receive().result,QueueResult::Empty);CHECK(!session.gate_snapshot().open);CHECK_EQ(core.state().orders.size(),3U);
+    CHECK_EQ(session.receive().queue,QueueResult::Empty);CHECK(!session.gate_snapshot().open);CHECK_EQ(core.state().orders.size(),3U);
     CHECK(compare_local_query_with_core(query,query.snapshot->query,c.peer,core).status!=LocalQueryStatus::Complete);
     for(const auto& [id,order]:core.state().orders){(void)id;CHECK_EQ(order.parts().held(),1);}CHECK(core.invariant());
 }
@@ -156,7 +157,7 @@ TEST_CASE(ADAPTER_unified_signal_wakes_idle_worker_for_new_order_and_cancel){
     CHECK_EQ(compare_local_query_with_core(query,query.snapshot->query,c.peer,core).status,LocalQueryStatus::Complete);
 }
 TEST_CASE(ADAPTER_finish_wakes_idle_worker_and_joins_without_timer_polling){
-    const auto c=example::quote_runner_config();CoreLoop core(c.core);LocalAdapterSession session(core,{c.peer});session.start();
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);LocalAdapterSession session(core,{c.peer});session.start();
     const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(3);bool idle=false;
     while(std::chrono::steady_clock::now()<until){if(session.wake_snapshot().waiting){idle=true;break;}std::this_thread::yield();}
     const auto& query=session.finish();CHECK(idle);CHECK(query.snapshot->orders.empty());CHECK(session.wake_snapshot().closed);CHECK(!session.wake_snapshot().waiting);
@@ -237,7 +238,8 @@ TEST_CASE(PUMP_fault_commit_has_priority_and_failure_does_not_consume_pending_ev
     session.finish();core.fail_next_commit_for_test();const auto failed=session.pump(4,1);
     CHECK_EQ(failed.error,Error::InjectedFailure);CHECK_EQ(failed.outcomes,0U);CHECK_EQ(core.state().runtime_fault,RuntimeFaultState{});
     for(const auto& [id,order]:core.state().orders){(void)id;CHECK_EQ(order.execution(),ExecutionState::Created);}
-    const auto retried=session.pump(5,1);CHECK_EQ(retried.error,Error::None);CHECK_EQ(retried.fault_updates,1U);CHECK_EQ(retried.outcomes,1U);
+    const auto retried=session.pump(5,1);CHECK_EQ(retried.error,Error::Halted);CHECK_EQ(retried.fault_updates,1U);CHECK_EQ(retried.outcomes,1U);
+    CHECK(retried.ingress_fault);CHECK_EQ(retried.ingress_fault->kind,LocalIngressFaultKind::DeliveryFull);
     CHECK(core.state().unknown_exposure);CHECK_EQ(core.state().mode,CoreMode::ConflictHalted);CHECK(core.invariant());
 }
 TEST_CASE(PUMP_failed_report_stops_turn_records_fault_and_requires_explicit_retry){
@@ -260,4 +262,125 @@ TEST_CASE(ADAPTER_heartbeat_is_enabled_and_invalid_timeout_does_not_leak_core_le
     const auto c=example::quote_runner_config();CoreLoop core(c.core);LocalAdapterConfig config{c.peer};config.heartbeat_ms=0;
     CHECK_THROWS((LocalAdapterSession(core,config)),std::invalid_argument);config.heartbeat_ms=60001;CHECK_THROWS((LocalAdapterSession(core,config)),std::invalid_argument);
     LocalAdapterSession session(core,{c.peer});CHECK(session.gate_snapshot().heartbeat_enabled);CHECK(session.finish().snapshot->orders.empty());
+}
+
+TEST_CASE(ADAPTER_worker_exception_propagates_and_repeated_finish_keeps_same_failure){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);auto peer=c.peer;peer.model_epoch=0;
+    LocalAdapterSession session(core,{peer});session.start();
+    CHECK_THROWS(session.finish(),std::invalid_argument);
+    CHECK(!session.gate_snapshot().open);CHECK(session.gate_snapshot().quiesced);CHECK(session.wake_snapshot().closed);
+    CHECK_THROWS(session.finish(),std::invalid_argument);CHECK_THROWS(session.start(),std::logic_error);
+    const auto fault=session.sync_faults(1);CHECK_EQ(fault.error,Error::None);CHECK(fault.applied);
+    CHECK(core.state().unknown_exposure);CHECK_EQ(core.state().mode,CoreMode::ConflictHalted);CHECK(core.invariant());
+}
+TEST_CASE(ADAPTER_finish_is_idempotent_and_destructor_releases_core_lease){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);
+    {LocalAdapterSession session(core,{c.peer});session.start();const auto& first=session.finish();const auto& second=session.finish();
+        CHECK(&first==&second);CHECK(first.snapshot);CHECK(session.wake_snapshot().closed);CHECK(session.gate_snapshot().quiesced);}
+    {LocalAdapterSession session(core,{c.peer});session.start();}
+    LocalAdapterSession replacement(core,{c.peer});const auto& query=replacement.finish();CHECK(query.snapshot);CHECK(query.snapshot->orders.empty());
+}
+
+TEST_CASE(ADAPTER_ingress_normal_sequence_is_contiguous_through_checked_receive){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
+    LocalAdapterSession session(core,{c.peer});
+    for(int i=0;i<3;++i)CHECK_EQ(session.submit(request(core,Side::Buy,499-i),static_cast<LogicalTime>(i+1)).dispatch,Error::None);
+    const auto& query=session.finish();CHECK(query.snapshot);
+    std::vector<std::uint64_t> sequences;
+    for(;;){auto received=session.receive();if(received.queue!=QueueResult::Success)break;CHECK(received.value);CHECK(!received.fault);sequences.push_back(received.value->ingress.sequence);}
+    CHECK_EQ(sequences.size(),3U);for(std::size_t i=0;i<sequences.size();++i)CHECK_EQ(sequences[i],i+1);
+    const auto ingress=session.ingress_snapshot();CHECK_EQ(ingress.expected_sequence,4U);CHECK_EQ(ingress.last_assigned_sequence,3U);CHECK(!ingress.first_fault);
+    CHECK((session.gate_snapshot().reasons&static_cast<std::uint32_t>(LocalGateReason::ReportLoss))==0);
+}
+TEST_CASE(ADAPTER_ingress_delivery_full_records_first_missing_and_blocks_core_application){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);LocalAdapterConfig config{c.peer,4,1};
+    LocalAdapterSession session(core,config);
+    for(int i=0;i<3;++i)CHECK_EQ(session.submit(request(core,Side::Buy,499-i),static_cast<LogicalTime>(i+1)).dispatch,Error::None);
+    const auto& query=session.finish();CHECK(query.snapshot);
+    auto first=session.receive();CHECK_EQ(first.queue,QueueResult::Success);CHECK(first.value);CHECK_EQ(first.value->ingress.sequence,1U);
+    auto missing=session.receive();CHECK_EQ(missing.queue,QueueResult::Empty);CHECK(!missing.value);CHECK(missing.fault);
+    CHECK_EQ(missing.fault->kind,LocalIngressFaultKind::DeliveryFull);CHECK_EQ(missing.fault->first_missing_sequence,2U);CHECK_EQ(missing.fault->missing_count,1U);
+    CHECK(missing.fault->delivery_stopped);CHECK(!session.gate_snapshot().open);
+    const auto ingress=session.ingress_snapshot();CHECK_EQ(ingress.last_assigned_sequence,2U);CHECK_EQ(ingress.first_undelivered_sequence,2U);CHECK(ingress.first_fault);
+    const auto fault=session.sync_faults(4);CHECK_EQ(fault.error,Error::None);CHECK(fault.applied);
+    CHECK_EQ(core.state().mode,CoreMode::ConflictHalted);CHECK(core.state().unknown_exposure);
+    CHECK(core.state().runtime_fault.loss_generation>=1);CHECK(core.invariant());
+    for(const auto& [id,order]:core.state().orders){(void)id;CHECK_EQ(order.parts().held()+order.parts().booked,1);}
+}
+TEST_CASE(ADAPTER_ingress_new_session_generation_restarts_at_one){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
+    {LocalAdapterSession first(core,{c.peer});CHECK(first.finish().snapshot);}
+    LocalAdapterConfig config{c.peer};config.session_generation=2;
+    LocalAdapterSession second(core,config);static_cast<void>(second);
+    const auto sent=second.submit(request(core),2);CHECK_EQ(sent.dispatch,Error::None);
+    const auto& query=second.finish();CHECK(query.snapshot);
+    auto received=second.receive();CHECK_EQ(received.queue,QueueResult::Success);CHECK(received.value);CHECK_EQ(received.value->ingress.session.generation,2U);CHECK_EQ(received.value->ingress.sequence,1U);
+    const auto ingress=second.ingress_snapshot();CHECK_EQ(ingress.expected_sequence,2U);CHECK(!ingress.first_fault);
+}
+TEST_CASE(ADAPTER_ingress_concurrent_production_and_finish_remains_contiguous){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);LocalAdapterSession session(core,{c.peer});session.start();
+    for(int i=0;i<8;++i)CHECK_EQ(session.submit(request(core,Side::Buy,499-i),static_cast<LogicalTime>(i+1)).dispatch,Error::None);
+    const auto& query=session.finish();CHECK(query.snapshot);
+    std::vector<std::uint64_t> sequences;
+    for(;;){auto received=session.receive();if(received.queue!=QueueResult::Success)break;CHECK(received.value);CHECK(!received.fault);sequences.push_back(received.value->ingress.sequence);}
+    CHECK_EQ(sequences.size(),8U);for(std::size_t i=0;i<sequences.size();++i)CHECK_EQ(sequences[i],i+1);
+    CHECK(!session.ingress_snapshot().first_fault);CHECK(session.gate_snapshot().quiesced);
+}
+
+TEST_CASE(ADAPTER_ingress_immediate_duplicate_outcome_is_fenced_without_second_apply){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
+    LocalAdapterSession session(core,{c.peer});const AdapterSessionId active{core.config().instance,1};
+    LocalAdapterOutcome first{};first.ingress={active,1};LocalAdapterTestPeer::deliver(session,std::move(first));
+    auto accepted=session.receive();CHECK_EQ(accepted.queue,QueueResult::Success);CHECK(accepted.value);CHECK_EQ(accepted.value->ingress.sequence,1U);
+    LocalAdapterOutcome duplicate{};duplicate.ingress={active,1};LocalAdapterTestPeer::deliver(session,std::move(duplicate));
+    auto fenced=session.receive();CHECK_EQ(fenced.queue,QueueResult::Success);CHECK(!fenced.value);CHECK(fenced.fault);
+    CHECK_EQ(fenced.fault->kind,LocalIngressFaultKind::ImmediateDuplicate);CHECK(!session.gate_snapshot().open);
+    CHECK_EQ(session.ingress_snapshot().last_accepted_sequence,1U);CHECK(session.ingress_snapshot().first_fault);
+}
+TEST_CASE(ADAPTER_ingress_wrong_session_outcome_is_fenced_before_core){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
+    LocalAdapterSession session(core,{c.peer});LocalAdapterOutcome foreign{};foreign.ingress={{core.config().instance,2},1};
+    LocalAdapterTestPeer::deliver(session,std::move(foreign));
+    auto fenced=session.receive();CHECK_EQ(fenced.queue,QueueResult::Success);CHECK(!fenced.value);CHECK(fenced.fault);
+    CHECK_EQ(fenced.fault->kind,LocalIngressFaultKind::WrongSession);CHECK_EQ(fenced.fault->source_session.generation,2U);
+    CHECK(!session.gate_snapshot().open);CHECK_EQ(session.ingress_snapshot().last_accepted_sequence,0U);
+}
+
+TEST_CASE(ADAPTER_ingress_zero_session_generation_is_rejected_and_releases_lease){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);LocalAdapterConfig bad{c.peer};bad.session_generation=0;
+    CHECK_THROWS(LocalAdapterSession(core,bad),std::invalid_argument);
+    LocalAdapterSession valid(core,{c.peer});CHECK(valid.finish().snapshot);
+}
+
+TEST_CASE(ADAPTER_ingress_counter_exhaustion_uses_counter_exhausted_gate_without_report_loss){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
+    LocalAdapterSession session(core,{c.peer});
+    LocalAdapterTestPeer::set_next_sequence(session,std::numeric_limits<std::uint64_t>::max());
+    for(int i=0;i<2;++i)CHECK_EQ(session.submit(request(core,Side::Buy,499-i),static_cast<LogicalTime>(i+1)).dispatch,Error::None);
+    session.start();const auto& query=session.finish();CHECK(query.snapshot);
+    auto first=session.receive();CHECK_EQ(first.queue,QueueResult::Success);CHECK(first.value);CHECK_EQ(first.value->ingress.sequence,std::numeric_limits<std::uint64_t>::max());
+    auto exhausted=session.receive();CHECK_EQ(exhausted.queue,QueueResult::Empty);CHECK(exhausted.fault);
+    CHECK_EQ(exhausted.fault->kind,LocalIngressFaultKind::CounterExhausted);
+    CHECK((session.gate_snapshot().reasons&static_cast<std::uint32_t>(LocalGateReason::CounterExhausted))!=0);
+    const auto fault=session.sync_faults(3);CHECK_EQ(fault.error,Error::None);CHECK(fault.applied);
+    CHECK_EQ(core.state().runtime_fault.reasons,static_cast<std::uint32_t>(LocalGateReason::CounterExhausted));
+    CHECK_EQ(core.state().runtime_fault.loss_generation,0U);CHECK(!core.state().unknown_exposure);CHECK_EQ(core.state().mode,CoreMode::ConflictHalted);
+}
+
+TEST_CASE(ADAPTER_ingress_stale_outcome_is_fenced_before_core_without_history_storage){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
+    LocalAdapterSession session(core,{c.peer});LocalAdapterTestPeer::set_next_sequence(session,5);
+    LocalAdapterOutcome stale{};stale.ingress={{core.config().instance,1},3};LocalAdapterTestPeer::deliver(session,std::move(stale));
+    auto fenced=session.receive();CHECK_EQ(fenced.queue,QueueResult::Success);CHECK(!fenced.value);CHECK(fenced.fault);
+    CHECK_EQ(fenced.fault->kind,LocalIngressFaultKind::StaleOrDuplicate);CHECK_EQ(fenced.fault->first_missing_sequence,0U);
+    CHECK_EQ(session.ingress_snapshot().last_accepted_sequence,4U);CHECK(!session.gate_snapshot().open);
+}
+
+TEST_CASE(ADAPTER_ingress_abnormal_report_close_is_not_normal_completion){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
+    LocalAdapterSession session(core,{c.peer});LocalAdapterTestPeer::close_reports(session);
+    LocalAdapterOutcome outcome{};const auto error=LocalAdapterTestPeer::deliver_outcome(session,std::move(outcome));
+    CHECK_EQ(error,Error::Halted);CHECK(!session.gate_snapshot().open);
+    CHECK((session.gate_snapshot().reasons&static_cast<std::uint32_t>(LocalGateReason::ReportLoss))!=0);
+    CHECK(session.ingress_snapshot().delivery_stopped);CHECK(!session.ingress_snapshot().first_fault);
 }
