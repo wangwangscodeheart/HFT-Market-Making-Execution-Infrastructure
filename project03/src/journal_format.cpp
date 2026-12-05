@@ -114,10 +114,16 @@ std::optional<JournalBatchBoundary> journal_batch_boundary(const JournalBatch& b
     return JournalBatchBoundary{batch.writer,batch.batch,{first},{last},batch.previous_last};
 }
 
-std::vector<std::byte> encode_journal_file_header(const JournalFileHeader& header){
+JournalFormatError validate_journal_file_header(const JournalFileHeader& header) noexcept {
     if(!header.journal.valid() || header.created_writer_epoch.value==0 ||
        header.max_record_payload==0 || header.max_record_payload>journal_max_record_payload ||
-       header.max_batch_bytes==0 || header.max_batch_bytes>journal_max_batch_bytes)return {};
+       header.max_batch_bytes==0 || header.max_batch_bytes>journal_max_batch_bytes)
+        return JournalFormatError::InvalidLength;
+    return JournalFormatError::None;
+}
+
+std::vector<std::byte> encode_journal_file_header(const JournalFileHeader& header){
+    if(validate_journal_file_header(header)!=JournalFormatError::None)return {};
     std::vector<std::byte> out(journal_file_header_size,std::byte{0});
     const auto view=std::span<std::byte>(out);
     put_magic(view,0,file_magic);put_u32(view,8,journal_wire_version);

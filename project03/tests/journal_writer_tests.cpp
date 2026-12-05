@@ -6,10 +6,11 @@
 #include <limits>
 #include <span>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 using namespace p03;
-namespace p03 { struct JournalWriterTestPeer { static void prime(JournalWriter& writer,JournalBatchNumber next,JournalSequence written){writer.next_batch_=next;writer.written_sequence_=written.value;} }; }
+namespace p03 { struct JournalWriterTestPeer { static void prime(JournalWriter& writer,JournalBatchNumber next,JournalSequence written,std::optional<JournalBatchBoundary> last={}){writer.next_batch_=next;writer.written_sequence_=written.value;writer.last_written_=std::move(last);} }; }
 
 namespace {
 JournalIdentity identity(){return {{"fixture.journal"}, {1}};}
@@ -38,6 +39,12 @@ struct FakeSink:JournalSink {
         bytes.insert(bytes.end(),data.begin(),data.begin()+static_cast<std::ptrdiff_t>(count));
         return {count,0,false};
     }
+};
+struct SyncSink final : JournalSyncSink {
+    std::size_t syncs{};
+    JournalWriteResult write(std::span<const std::byte> data) override {return {data.size(),0,false};}
+    JournalSyncResult sync() override {++syncs;return {true,0};}
+    bool ready() const noexcept override {return true;}
 };
 }
 
@@ -135,6 +142,27 @@ TEST_CASE(JOURNAL_WRITER_sequence_exhaustion_fail_closed_without_wrap){
     CHECK_EQ(batch_writer.snapshot().state,JournalWriterState::Exhausted);CHECK_EQ(batch_writer.snapshot().next_batch.value,0U);
     CHECK_EQ(batch_writer.append(last_batch).error,JournalAppendError::CounterExhausted);
 }
+TEST_CASE(JOURNAL_WRITER_exhausted_written_prefix_can_be_synced){
+    const auto maximum=std::numeric_limits<std::uint64_t>::max();
+    SyncSink sink;JournalWriter writer(sink,{identity(),3,header()});
+    const JournalBatchBoundary last{identity(),{1},{maximum-1},{maximum-1},{maximum-2}};
+    JournalWriterTestPeer::prime(writer,{1},{maximum-1},last);
+    JournalBatch final_batch;final_batch.writer=identity();final_batch.batch={1};final_batch.previous_last={maximum-1};
+    final_batch.records.push_back({JournalRecordType::TxInput,1,{maximum},{std::byte{1}}});
+    CHECK_EQ(writer.append(final_batch).error,JournalAppendError::None);
+    CHECK_EQ(writer.snapshot().state,JournalWriterState::Exhausted);
+    const auto result=writer.sync_durable();
+    CHECK_EQ(result.error,JournalSyncError::None);
+    CHECK(result.synced);
+    CHECK_EQ(result.durable_sequence,maximum);
+    const JournalDurabilityAcknowledgement acknowledgement{identity(),{1},{maximum}};
+    const auto accepted=writer.acknowledge(acknowledgement);
+    CHECK_EQ(accepted.status,JournalAckStatus::Accepted);
+    CHECK_EQ(accepted.acknowledged_sequence,maximum);
+    CHECK_EQ(writer.snapshot().state,JournalWriterState::Exhausted);
+    CHECK_EQ(writer.append(final_batch).error,JournalAppendError::CounterExhausted);
+    CHECK_EQ(sink.syncs,1U);
+}
 TEST_CASE(JOURNAL_WRITER_limits_and_invalid_configuration_are_rejected){
     FakeSink sink;JournalWriterConfig config{identity(),3,{{"fixture.journal"},{1},3,journal_max_batch_bytes}};
     JournalWriter writer(sink,config);CHECK_EQ(writer.append(batch({1})).error,JournalAppendError::InvalidBatch);
@@ -143,6 +171,12 @@ TEST_CASE(JOURNAL_WRITER_limits_and_invalid_configuration_are_rejected){
     CHECK_THROWS(JournalWriter(sink,{identity(),0,header()}),std::invalid_argument);
     CHECK_THROWS(JournalWriter(sink,{identity(),1001,header()}),std::invalid_argument);
     CHECK_THROWS(JournalWriter(sink,{identity(),3,{{"fixture.journal"},{1},0,journal_max_batch_bytes}}),std::invalid_argument);
+}
+TEST_CASE(JOURNAL_WRITER_writer_epoch_must_match_header_created_epoch){
+    FakeSink sink;
+    JournalWriterConfig config{identity(),3,header()};
+    config.writer.writer_epoch={2};
+    CHECK_THROWS(JournalWriter(sink,config),std::invalid_argument);
 }
 TEST_CASE(JOURNAL_WRITER_ordinary_construction_has_fixed_prefix_and_no_public_priming){
     FakeSink sink;JournalWriter writer(sink,{identity(),3,header()});

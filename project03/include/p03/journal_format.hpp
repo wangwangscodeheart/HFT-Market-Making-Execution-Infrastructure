@@ -53,6 +53,7 @@ struct JournalFileHeader {
 };
 struct JournalFileHeaderResult {JournalFormatError error{JournalFormatError::None};JournalFileHeader header;};
 [[nodiscard]] JournalLimits journal_limits(const JournalFileHeader&) noexcept;
+[[nodiscard]] JournalFormatError validate_journal_file_header(const JournalFileHeader&) noexcept;
 [[nodiscard]] std::vector<std::byte> encode_journal_file_header(const JournalFileHeader&);
 [[nodiscard]] JournalFileHeaderResult decode_journal_file_header(std::span<const std::byte>);
 [[nodiscard]] JournalFormatError validate_journal_batch(const JournalBatch&,const JournalFileHeader&) noexcept;

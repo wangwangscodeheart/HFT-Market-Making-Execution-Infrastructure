@@ -13,9 +13,21 @@ public:
     virtual ~JournalSink()=default;
     virtual JournalWriteResult write(std::span<const std::byte>)=0;
 };
+struct JournalSyncResult {bool synced{};std::int32_t io_error{};};
+class JournalSyncSink : public JournalSink {
+public:
+    virtual JournalSyncResult sync()=0;
+    [[nodiscard]] virtual bool ready() const noexcept=0;
+};
 enum class JournalAppendError : std::uint8_t {
     None,Poisoned,InvalidBatch,WrongWriter,SequenceMismatch,WriteFailed,NoProgress,SinkContract,
-    SinkException,AllocationFailure,InternalFailure,CounterExhausted
+    SinkException,AllocationFailure,InternalFailure,CounterExhausted,SyncFailed
+};
+enum class JournalSyncError : std::uint8_t {
+    None,Unsupported,Poisoned,NotReady,SyncFailed,SinkException,AllocationFailure,InternalFailure
+};
+enum class JournalAckStatus : std::uint8_t {
+    Accepted,Duplicate,Stale,WrongIdentity,WrongEpoch,InvalidBoundary,NotDurable,FutureBoundary
 };
 enum class JournalWriterState : std::uint8_t {Healthy,Poisoned,Exhausted};
 struct JournalWriterFault {
@@ -40,12 +52,29 @@ struct JournalAppendResult {
     std::uint64_t produced_sequence{};
     std::uint64_t written_sequence{};
 };
+struct JournalDurableResult {
+    JournalSyncError error{JournalSyncError::None};
+    JournalWriterState state{JournalWriterState::Healthy};
+    bool synced{};
+    std::uint64_t produced_sequence{};
+    std::uint64_t written_sequence{};
+    std::uint64_t durable_sequence{};
+};
+struct JournalAckResult {
+    JournalAckStatus status{JournalAckStatus::InvalidBoundary};
+    JournalWriterState state{JournalWriterState::Healthy};
+    std::uint64_t acknowledged_sequence{};
+};
 struct JournalWriterSnapshot {
     JournalWriterState state{JournalWriterState::Healthy};
     std::uint64_t produced_sequence{};
     std::uint64_t written_sequence{};
+    std::uint64_t durable_sequence{};
+    std::uint64_t acknowledged_sequence{};
     JournalBatchNumber next_batch{1};
     std::optional<JournalBatchBoundary> last_written;
+    std::optional<JournalBatchBoundary> last_durable;
+    std::optional<JournalBatchBoundary> last_acknowledged;
     std::optional<JournalWriterFault> fault;
 };
 class JournalWriter {
@@ -54,15 +83,20 @@ class JournalWriter {
 #endif
 public:
     JournalWriter(JournalSink&,JournalWriterConfig);
+    JournalWriter(JournalSyncSink&,JournalWriterConfig);
     JournalAppendResult append(JournalBatch);
+    JournalDurableResult sync_durable();
+    JournalAckResult acknowledge(const JournalDurabilityAcknowledgement&);
     [[nodiscard]] JournalWriterSnapshot snapshot() const;
 private:
-    JournalAppendResult fail(JournalAppendError,JournalFormatError,std::uint64_t,std::uint64_t,std::size_t,bool=false,std::int32_t=0);
+    JournalAppendResult fail(JournalAppendError,JournalFormatError,std::uint64_t,std::uint64_t,std::size_t,bool=false,std::int32_t=0) noexcept;
+    JournalDurableResult fail_sync(JournalSyncError,JournalAppendError,bool=false,std::int32_t=0) noexcept;
     JournalSink& sink_;const JournalWriterConfig config_;
+    JournalSyncSink* sync_sink_{};
     JournalWriterState state_{JournalWriterState::Healthy};
-    std::uint64_t produced_sequence_{},written_sequence_{};
+    std::uint64_t produced_sequence_{},written_sequence_{},durable_sequence_{},acknowledged_sequence_{};
     JournalBatchNumber next_batch_{1};
-    std::optional<JournalBatchBoundary> last_written_;
+    std::optional<JournalBatchBoundary> last_written_,last_durable_,last_acknowledged_;
     std::optional<JournalWriterFault> fault_;
 };
 } // namespace p03
