@@ -15,6 +15,8 @@ public:
     TradingCalendar(std::string version, std::vector<SessionWindow> windows);
     [[nodiscard]] Error validate(const SessionPoint&, TradingDay expected) const noexcept;
     [[nodiscard]] const std::string& version() const noexcept { return version_; }
+    // Read-only accessor required to persist/replay the exact calendar configuration.
+    [[nodiscard]] const std::vector<SessionWindow>& windows() const noexcept { return windows_; }
 private:
     std::string version_;
     std::vector<SessionWindow> windows_;

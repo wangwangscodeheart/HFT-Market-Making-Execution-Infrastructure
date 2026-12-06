@@ -68,6 +68,11 @@ int main(int argc,char** argv){
     if(!marker_ok(marker))return fail("unobserved worker terminate marker missing");
     std::filesystem::remove(marker,error);
     std::cout<<"PASS unobserved worker failure fail-stop\n";
-    std::cout<<"RESULT scenarios=2 failed=0\n";
+    const auto outer=run_child(argv[1],"unobserved_outer_exception",marker.string());
+    if(!outer.exited||outer.code!=42)return fail("unobserved outer exception did not terminate with 42");
+    if(!marker_ok(marker))return fail("unobserved outer exception terminate marker missing");
+    std::filesystem::remove(marker,error);
+    std::cout<<"PASS unobserved outer exception fail-stop\n";
+    std::cout<<"RESULT scenarios=3 failed=0\n";
     return 0;
 }

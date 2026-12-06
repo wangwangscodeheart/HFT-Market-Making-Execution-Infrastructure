@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <exception>
 #include <span>
+#include <stdexcept>
 #include <string_view>
 #include <vector>
 
@@ -66,11 +67,27 @@ int run(bool unobserved){
     return processed?24:0;
 }
 }
+int run_outer_exception(){
+    auto io=std::make_shared<FakeIo>();
+    p03::JournalWorkerConfig config;
+    config.admission={header(),identity(),2,1U<<20,1U<<20};
+    config.io=io;
+    config.before_take_hook=[](){throw std::runtime_error("outer loop exception");};
+    auto created=p03::JournalWorker::create_new("fake.journal",std::move(config));
+    if(created.error!=p03::JournalWorkerCreateError::None || !created.worker)return 30;
+    auto& worker=*created.worker;
+    (void)worker.wait_for_processed(1,std::chrono::steady_clock::now()+std::chrono::seconds(5));
+    return 0;
+}
 int main(int argc,char** argv){
     if(argc!=3)return 2;
     const std::string_view mode=argv[1];
     marker_path=argv[2];
     if(mode=="normal")return run(false);
+    if(mode=="unobserved_outer_exception"){
+        std::set_terminate(p03_terminate_handler);
+        return run_outer_exception();
+    }
     if(mode=="unobserved"){
         std::set_terminate(p03_terminate_handler);
         return run(true);

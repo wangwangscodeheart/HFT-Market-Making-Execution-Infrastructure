@@ -22,12 +22,20 @@ enum class JournalWorkerStopPhase : std::uint8_t {
 enum class JournalWorkerCreateError : std::uint8_t {
     None,FileCreateFailed,InvalidConfig,ThreadStartFailed,InternalFailure
 };
+class JournalWorker;
 struct JournalWorkerConfig {
     JournalAdmissionConfig admission;
     // Test-only seam; null means real Win32 JournalFileIo.
     std::shared_ptr<detail::JournalFileIo> io;
     // Deterministic test seam; empty in production.
     std::function<void()> after_take_hook;
+    std::function<void()> before_take_hook;
+    std::function<void(JournalWorker&)> fault_hook;
+    // Deterministic sync->publish seam (C3-D2); empty in production.
+    std::function<void()> before_durable_publish_hook;
+    // Deterministic publish-prepare failure seam (C3-D P1-1); empty in production.
+    // Invoked outside the state lock before each Boundary prepare; may throw.
+    std::function<void(unsigned)> publish_prepare_hook;
 };
 struct JournalWorkerSnapshot {
     JournalWorkerState state{JournalWorkerState::Running};
@@ -39,6 +47,20 @@ struct JournalWorkerSnapshot {
     std::size_t max_in_flight{};
     std::optional<JournalWriterFault> fault;
     JournalWorkerStopPhase phase{JournalWorkerStopPhase::None};
+    // C3-D2 published prefix. Appended fields only; no independent admitted source.
+    std::uint64_t snapshot_version{};
+    JournalIdentity identity;
+    std::uint64_t admitted_sequence{};
+    std::uint64_t acknowledged_sequence{};
+    std::optional<JournalBatchBoundary> last_written;
+    std::optional<JournalBatchBoundary> last_durable;
+    std::optional<JournalBatchBoundary> last_acknowledged;
+};
+struct JournalWorkerAckResult {
+    JournalAckStatus status{JournalAckStatus::InvalidBoundary};
+    JournalWorkerState state{JournalWorkerState::Running};
+    std::uint64_t acknowledged_sequence{};
+    std::uint64_t snapshot_version{};
 };
 class JournalWorker;
 struct JournalWorkerCreateResult {
@@ -63,6 +85,7 @@ public:
     JournalWorker(const JournalWorker&)=delete;
     JournalWorker& operator=(const JournalWorker&)=delete;
     JournalAdmissionResult admit(JournalBatch);
+    JournalWorkerAckResult acknowledge(const JournalDurabilityAcknowledgement&);
     [[nodiscard]] JournalWorkerSnapshot snapshot() const;
     bool wait_for_processed(std::size_t count,std::chrono::steady_clock::time_point deadline);
     JournalWorkerStopResult stop();
@@ -73,22 +96,31 @@ private:
     void start();
     void begin_stop();
     JournalWorkerStopResult finish_stop(bool timed_out);
+    void fail_closed(JournalWriterFault,std::exception_ptr={}) noexcept;
     void run() noexcept;
-    void publish_writer_locked(const JournalWriterSnapshot&) noexcept;
+    void publish_writer(const JournalWriterSnapshot&);
     void set_fault_locked(JournalWriterFault) noexcept;
     JournalFile file_;
     JournalFileSink sink_;
     JournalWriter writer_;
+    JournalIdentity identity_;
     JournalAdmissionQueue admission_;
     WorkSignal wake_;
     std::function<void()> after_take_hook_;
+    std::function<void()> before_take_hook_;
+    std::function<void(JournalWorker&)> fault_hook_;
+    std::function<void()> before_durable_publish_hook_;
+    std::function<void(unsigned)> publish_prepare_hook_;
     std::future<void> worker_;
     mutable std::mutex state_mutex_;
     std::condition_variable state_cv_;
     JournalWorkerState state_{JournalWorkerState::Running};
     JournalWorkerStopPhase phase_{JournalWorkerStopPhase::None};
     std::uint64_t writer_produced_{},written_{},durable_{},processed_{};
+    std::uint64_t acknowledged_sequence_{};
+    std::uint64_t snapshot_version_{};
     std::size_t worker_in_flight_{},max_in_flight_{};
+    std::optional<JournalBatchBoundary> last_written_,last_durable_,last_acknowledged_;
     std::optional<JournalWriterFault> fault_;
     std::exception_ptr worker_exception_;
     std::mutex stop_mutex_;
