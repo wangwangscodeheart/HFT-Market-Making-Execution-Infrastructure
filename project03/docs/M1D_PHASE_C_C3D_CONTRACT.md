@@ -99,6 +99,7 @@ Poisoned/Stopped 后：仍可 ACK 已发布的 latest durable boundary；不能 
 - Stop 与 ACK：state mutex 串行；ACK 只读 latest durable，不触碰文件；stop 不改写 durable/ack。
 - Stop 与 Snapshot：snapshot 只复制状态，不阻塞 Worker 的 file I/O 等待；stop 文件 close 在 join 后。
 - Worker 已 Faulted：snapshot 可解释；ACK 仅旧 durable；不伪报正常 Drain。
+- **线性化点（2026-12-07 补充）**：`Faulted` 表示故障已发布且 Admission 已按 close-first 关闭，不表示 in-flight 已结算或 Worker 已 Joined。当前 in-flight token 由随后 `complete_item()` 释放，二者不是同一线性化点；`Faulted + AdmissionClosed + in-flight=1` 是合法过渡态。只有 stop/join 后的最终快照要求 `in_flight=0`；queued residue 按 C3-E 契约保留并可审计。
 
 ## 7. 锁顺序
 

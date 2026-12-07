@@ -309,6 +309,16 @@ struct WorkerStopGuard {
     JournalWorker* worker{};
     ~WorkerStopGuard(){if(worker)(void)worker->stop();}
 };
+// Bounded predicate wait; no fixed-duration synchronization assumption.
+template<class Predicate>
+bool wait_for_snapshot(JournalWorker& worker,Predicate predicate,std::chrono::milliseconds timeout){
+    const auto deadline=std::chrono::steady_clock::now()+timeout;
+    for(;;){
+        if(predicate(worker.snapshot()))return true;
+        if(std::chrono::steady_clock::now()>=deadline)return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+}
 std::unique_ptr<JournalWorker> make_worker(const std::filesystem::path& path,JournalWorkerConfig cfg){
     auto created=JournalWorker::create_new(path,std::move(cfg));
     CHECK_EQ(created.error,JournalWorkerCreateError::None);
@@ -1323,6 +1333,7 @@ TEST_CASE(JOURNAL_WORKER_e2_fault_with_queued_residue_stop_bounded){
     auto cfg=config(4,io);
     cfg.before_take_hook=[gate]{gate->block();};
     auto worker=make_worker("fake.journal",std::move(cfg));
+    WorkerStopGuard stop_guard{worker.get()};
     GateReleaser releaser{gate};
     const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(5);
     CHECK_EQ(worker->admit(make_batch(1,1,0)).error,JournalAdmissionError::None);
@@ -1332,10 +1343,16 @@ TEST_CASE(JOURNAL_WORKER_e2_fault_with_queued_residue_stop_bounded){
     io->fail_write_at=3;
     gate->release();
     CHECK(!worker->wait_for_processed(3,deadline));
+    CHECK(wait_for_snapshot(*worker,[](const JournalWorkerSnapshot& s){
+        return s.state==JournalWorkerState::Faulted;
+    },std::chrono::seconds(5)));
     const auto faulted=worker->snapshot();
     CHECK_EQ(faulted.state,JournalWorkerState::Faulted);
     CHECK(faulted.fault);
+    CHECK(faulted.admission.closed);
+    CHECK(!faulted.admission.accepting);
     CHECK_EQ(faulted.admitted_sequence,std::uint64_t{3});
+    CHECK_EQ(faulted.admission.produced_sequence,std::uint64_t{3});
     CHECK_EQ(faulted.written,std::uint64_t{1});
     CHECK_EQ(faulted.durable,std::uint64_t{1});
     CHECK(faulted.last_written);
@@ -1343,25 +1360,126 @@ TEST_CASE(JOURNAL_WORKER_e2_fault_with_queued_residue_stop_bounded){
     CHECK(faulted.last_durable);
     if(faulted.last_durable)CHECK_EQ(faulted.last_durable->batch.value,std::uint64_t{1});
     CHECK_EQ(faulted.admission.queued_batches,std::size_t{1});
-    CHECK_EQ(faulted.admission.in_flight_batches,std::size_t{0});
+    // Faulted publication is not a settlement barrier: in-flight may be 1 here.
+    CHECK(faulted.admission.in_flight_batches<=std::size_t{1});
     CHECK(faulted.admission.queued_wire_bytes>0U);
-    CHECK(faulted.admission.queued_wire_bytes<=faulted.admission.max_queued_wire_bytes);
-    CHECK(faulted.admission.queued_memory_bytes<=faulted.admission.max_queued_memory_bytes);
+    CHECK(faulted.admission.queued_wire_bytes+faulted.admission.in_flight_wire_bytes<=
+        faulted.admission.max_queued_wire_bytes);
+    CHECK(faulted.admission.queued_memory_bytes+faulted.admission.in_flight_memory_bytes<=
+        faulted.admission.max_queued_memory_bytes);
     CHECK_EQ(worker->acknowledge(ack(1,1)).status,JournalAckStatus::Accepted);
     CHECK_EQ(worker->acknowledge(ack(2,2)).status,JournalAckStatus::FutureBoundary);
     const auto rejected=worker->admit(make_batch(4,4,3));
     CHECK(!rejected.accepted);
     CHECK(!rejected.boundary_consumed);
     CHECK_EQ(worker->snapshot().admission.produced_sequence,std::uint64_t{3});
+    CHECK(wait_for_snapshot(*worker,[](const JournalWorkerSnapshot& s){
+        return s.admission.in_flight_batches==0;
+    },std::chrono::seconds(5)));
+    const auto settled=worker->snapshot();
+    CHECK_EQ(settled.admission.in_flight_batches,std::size_t{0});
+    CHECK_EQ(settled.admission.in_flight_wire_bytes,std::size_t{0});
+    CHECK_EQ(settled.admission.in_flight_memory_bytes,std::size_t{0});
+    CHECK_EQ(settled.admission.queued_batches,std::size_t{1});
+    CHECK(settled.admission.queued_wire_bytes>0U);
+    CHECK(settled.admission.queued_memory_bytes>0U);
+    CHECK(settled.admission.queued_wire_bytes<=settled.admission.max_queued_wire_bytes);
+    CHECK(settled.admission.queued_memory_bytes<=settled.admission.max_queued_memory_bytes);
     const auto stopped=worker->stop();
     CHECK(!stopped.ok);
     CHECK(stopped.joined);
+    CHECK(stopped.closed);
+    CHECK(!stopped.timed_out);
+    CHECK(!stopped.exception);
     CHECK_EQ(io->close_calls,std::size_t{1});
     const auto after_stop=worker->snapshot();
     CHECK_EQ(after_stop.admission.queued_batches,std::size_t{1});
+    CHECK_EQ(after_stop.admission.in_flight_batches,std::size_t{0});
+    CHECK_EQ(after_stop.admission.in_flight_wire_bytes,std::size_t{0});
     CHECK(after_stop.admission.queued_wire_bytes<=after_stop.admission.max_queued_wire_bytes);
     const auto again=worker->stop();
     CHECK(!again.ok);
+    CHECK_EQ(io->close_calls,std::size_t{1});
+}
+TEST_CASE(JOURNAL_WORKER_e2_fault_publication_token_release_window){
+    auto io=std::make_shared<FakeIo>();
+    auto take_gate=std::make_shared<Gate>();
+    auto fault_gate=std::make_shared<Gate>();
+    auto after_take_calls=std::make_shared<std::atomic<int>>(0);
+    auto cfg=config(4,io);
+    cfg.before_take_hook=[take_gate]{take_gate->block();};
+    cfg.after_take_hook=[after_take_calls]{
+        if(++*after_take_calls==2)throw std::runtime_error("injected fault-window exception");
+    };
+    cfg.fault_hook=[fault_gate](JournalWorker&){fault_gate->block();};
+    auto worker=make_worker("fake.journal",std::move(cfg));
+    WorkerStopGuard stop_guard{worker.get()};
+    GateReleaser take_releaser{take_gate};
+    GateReleaser fault_releaser{fault_gate};
+    CHECK_EQ(worker->admit(make_batch(1,1,0)).error,JournalAdmissionError::None);
+    CHECK_EQ(worker->admit(make_batch(2,2,1)).error,JournalAdmissionError::None);
+    CHECK_EQ(worker->admit(make_batch(3,3,2)).error,JournalAdmissionError::None);
+    CHECK_EQ(worker->snapshot().admission.queued_batches,std::size_t{3});
+    take_gate->release();
+    CHECK(fault_gate->wait_enter(std::chrono::seconds(5)));
+    // Frozen between Faulted publication and complete_item().
+    const auto frozen=worker->snapshot();
+    CHECK_EQ(frozen.state,JournalWorkerState::Faulted);
+    CHECK(frozen.fault);
+    CHECK(frozen.admission.closed);
+    CHECK(!frozen.admission.accepting);
+    CHECK_EQ(frozen.admitted_sequence,std::uint64_t{3});
+    CHECK_EQ(frozen.admission.produced_sequence,std::uint64_t{3});
+    CHECK_EQ(frozen.written,std::uint64_t{1});
+    CHECK_EQ(frozen.durable,std::uint64_t{1});
+    CHECK(frozen.last_written);
+    if(frozen.last_written)CHECK_EQ(frozen.last_written->batch.value,std::uint64_t{1});
+    CHECK(frozen.last_durable);
+    if(frozen.last_durable)CHECK_EQ(frozen.last_durable->batch.value,std::uint64_t{1});
+    CHECK_EQ(frozen.admission.queued_batches,std::size_t{1});
+    CHECK_EQ(frozen.admission.in_flight_batches,std::size_t{1});
+    CHECK(frozen.admission.queued_wire_bytes>0U);
+    CHECK(frozen.admission.in_flight_wire_bytes>0U);
+    CHECK(frozen.admission.queued_wire_bytes+frozen.admission.in_flight_wire_bytes<=
+        frozen.admission.max_queued_wire_bytes);
+    CHECK(frozen.admission.queued_memory_bytes+frozen.admission.in_flight_memory_bytes<=
+        frozen.admission.max_queued_memory_bytes);
+    const auto rejected=worker->admit(make_batch(4,4,3));
+    CHECK(!rejected.accepted);
+    CHECK(!rejected.boundary_consumed);
+    CHECK_EQ(rejected.error,JournalAdmissionError::Stopped);
+    CHECK_EQ(worker->snapshot().admission.produced_sequence,std::uint64_t{3});
+    const auto writes_before_ack=io->writes;
+    CHECK_EQ(worker->acknowledge(ack(1,1)).status,JournalAckStatus::Accepted);
+    CHECK_EQ(worker->acknowledge(ack(2,2)).status,JournalAckStatus::FutureBoundary);
+    CHECK_EQ(io->writes,writes_before_ack);
+    fault_gate->release();
+    CHECK(wait_for_snapshot(*worker,[](const JournalWorkerSnapshot& s){
+        return s.admission.in_flight_batches==0;
+    },std::chrono::seconds(5)));
+    const auto settled=worker->snapshot();
+    CHECK_EQ(settled.state,JournalWorkerState::Faulted);
+    CHECK_EQ(settled.admission.in_flight_batches,std::size_t{0});
+    CHECK_EQ(settled.admission.in_flight_wire_bytes,std::size_t{0});
+    CHECK_EQ(settled.admission.in_flight_memory_bytes,std::size_t{0});
+    CHECK_EQ(settled.admission.queued_batches,std::size_t{1});
+    CHECK(settled.admission.queued_wire_bytes>0U);
+    CHECK(settled.admission.queued_memory_bytes>0U);
+    CHECK(settled.admission.queued_wire_bytes<=settled.admission.max_queued_wire_bytes);
+    CHECK(settled.admission.queued_memory_bytes<=settled.admission.max_queued_memory_bytes);
+    const auto stopped=worker->stop();
+    CHECK(!stopped.ok);
+    CHECK(stopped.joined);
+    CHECK(stopped.closed);
+    CHECK(!stopped.timed_out);
+    CHECK(stopped.exception);
+    CHECK_EQ(io->close_calls,std::size_t{1});
+    const auto after_stop=worker->snapshot();
+    CHECK_EQ(after_stop.admission.queued_batches,std::size_t{1});
+    CHECK_EQ(after_stop.admission.in_flight_batches,std::size_t{0});
+    const auto again=worker->stop();
+    CHECK(!again.ok);
+    CHECK(again.exception);
     CHECK_EQ(io->close_calls,std::size_t{1});
 }
 TEST_CASE(JOURNAL_WORKER_e2_short_write_completes){
