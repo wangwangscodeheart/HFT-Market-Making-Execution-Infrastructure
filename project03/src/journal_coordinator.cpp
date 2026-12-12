@@ -72,6 +72,9 @@ struct JournalCoordinator::Impl {
             header.max_batch_bytes = journal_max_batch_bytes;
         }
         worker_config_.admission.header = header;
+#ifdef P03_TESTING
+        checkpoint_hook_ = coordinator_config.checkpoint_hook;
+#endif
     }
 
     ~Impl() {
@@ -93,6 +96,9 @@ struct JournalCoordinator::Impl {
     std::chrono::milliseconds ack_wait_timeout_;
     std::chrono::milliseconds decision_wait_timeout_;
     bool require_state_digest_per_step_;
+#ifdef P03_TESTING
+    CoordinatorCheckpointHook checkpoint_hook_;
+#endif
 
     std::uint64_t next_event_seq_;
     std::uint64_t last_acknowledged_event_seq_;
@@ -117,6 +123,29 @@ struct JournalCoordinator::Impl {
         if (detail && *detail) oss << " detail=" << detail;
         return oss.str();
     }
+
+#ifdef P03_TESTING
+    void checkpoint(const char* stage, std::uint64_t event_seq,
+                    bool input_durable, bool input_acknowledged,
+                    bool step_applied, bool decision_durable,
+                    bool state_digest_durable,
+                    std::uint64_t core_sequence = 0,
+                    std::uint64_t ingress_sequence = 0) {
+        if (!checkpoint_hook_) return;
+        CoordinatorCheckpointFacts facts;
+        facts.stage = stage;
+        facts.event_seq = event_seq;
+        facts.input_durable = input_durable;
+        facts.input_acknowledged = input_acknowledged;
+        facts.step_applied = step_applied;
+        facts.decision_durable = decision_durable;
+        facts.state_digest_durable = state_digest_durable;
+        facts.core_sequence = core_sequence;
+        facts.ingress_sequence = ingress_sequence;
+        facts.canonical_state = core_.canonical_state();
+        checkpoint_hook_(facts);
+    }
+#endif
 
     CoordinatorError fault(CoordinatorError error, const char* stage, const std::string& detail = {}) {
         last_error_ = error;
@@ -288,7 +317,13 @@ struct JournalCoordinator::Impl {
         if (wait_durable(boundary, durable_wait_timeout_, "marker_durable") != CoordinatorError::None) {
             return last_error_;
         }
-        return acknowledge(boundary, "marker_ack");
+        if (acknowledge(boundary, "marker_ack") != CoordinatorError::None) {
+            return last_error_;
+        }
+#ifdef P03_TESTING
+        checkpoint("marker_durable_acked", 0, false, false, false, false, false);
+#endif
+        return CoordinatorError::None;
     }
 
     StepExecutionResult make_result(CoordinatorError err, CoordinatorState st,
@@ -419,6 +454,9 @@ StepExecutionResult JournalCoordinator::submit(const BusinessEvent& event, Logic
                                   event_seq, input_boundary.batch.value, input_boundary.last.value);
     }
     input_durable = true;
+#ifdef P03_TESTING
+    impl_->checkpoint("input_durable_before_ack", event_seq, true, false, false, false, false);
+#endif
 
     impl_->state_ = CoordinatorState::InputAcknowledged;
     if (impl_->acknowledge(input_boundary, "input_ack") != CoordinatorError::None) {
@@ -445,6 +483,9 @@ StepExecutionResult JournalCoordinator::submit(const BusinessEvent& event, Logic
     }
     impl_->last_acknowledged_event_seq_ = event_seq;
     impl_->last_input_boundary_ = input_boundary;
+#ifdef P03_TESTING
+    impl_->checkpoint("input_acked_before_step", event_seq, true, true, false, false, false);
+#endif
 
     impl_->state_ = CoordinatorState::StepApplied;
     StepResult step_result;
@@ -464,6 +505,10 @@ StepExecutionResult JournalCoordinator::submit(const BusinessEvent& event, Logic
     step_applied = true;
     impl_->last_completed_event_seq_ = event_seq;
     impl_->next_event_seq_ = event_seq + 1;
+#ifdef P03_TESTING
+    impl_->checkpoint("step_applied_before_decision", event_seq, true, true, true, false, false,
+                      step_result.core_sequence, step_result.ingress_sequence);
+#endif
 
     BusinessDecision decision;
     decision.event_seq = event_seq;
@@ -506,6 +551,10 @@ StepExecutionResult JournalCoordinator::submit(const BusinessEvent& event, Logic
     }
     impl_->last_decision_boundary_ = decision_boundary;
     impl_->state_ = CoordinatorState::DecisionDurable;
+#ifdef P03_TESTING
+    impl_->checkpoint("decision_durable_acked", event_seq, true, true, true, true, false,
+                      step_result.core_sequence, step_result.ingress_sequence);
+#endif
 
     std::optional<BusinessStateDigest> state_digest;
     bool state_digest_durable = false;
@@ -549,6 +598,10 @@ StepExecutionResult JournalCoordinator::submit(const BusinessEvent& event, Logic
             impl_->last_state_digest_boundary_ = digest_boundary;
             impl_->last_state_digest_event_seq_ = event_seq;
             state_digest_durable = true;
+#ifdef P03_TESTING
+            impl_->checkpoint("digest_durable_acked", event_seq, true, true, true, true, true,
+                              step_result.core_sequence, step_result.ingress_sequence);
+#endif
         } else {
             if (digest_admit == CoordinatorError::None) {
                 return impl_->make_result(
@@ -569,6 +622,10 @@ StepExecutionResult JournalCoordinator::submit(const BusinessEvent& event, Logic
     impl_->state_ = CoordinatorState::Ready;
     impl_->last_error_ = CoordinatorError::None;
     impl_->diagnostics_ = "submit ok";
+#ifdef P03_TESTING
+    impl_->checkpoint("submit_complete", event_seq, true, true, true, true, state_digest_durable,
+                      step_result.core_sequence, step_result.ingress_sequence);
+#endif
     return impl_->make_result(CoordinatorError::None, CoordinatorState::Ready,
                               event_seq, input_boundary.batch.value, input_boundary.last.value,
                               step_result, decision, state_digest,

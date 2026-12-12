@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -65,12 +66,35 @@ enum class CoordinatorError : std::uint8_t {
     Stopped
 };
 
+#ifdef P03_TESTING
+// Test-only observation seam. It is compiled only into P03_TESTING builds and is
+// empty by default, so production behavior, write order and linearization are
+// unchanged. The hook is invoked at existing stage boundaries; it must not mutate
+// Coordinator state. B4B uses it to freeze a producer at deterministic crash points.
+struct CoordinatorCheckpointFacts {
+    const char* stage{};
+    std::uint64_t event_seq{};
+    bool input_durable{};
+    bool input_acknowledged{};
+    bool step_applied{};
+    bool decision_durable{};
+    bool state_digest_durable{};
+    std::uint64_t core_sequence{};
+    std::uint64_t ingress_sequence{};
+    std::string canonical_state;
+};
+using CoordinatorCheckpointHook = std::function<void(const CoordinatorCheckpointFacts&)>;
+#endif
+
 struct CoordinatorConfig {
     JournalWorkerConfig worker_config;
     std::chrono::milliseconds durable_wait_timeout{5000};
     std::chrono::milliseconds ack_wait_timeout{1000};
     std::chrono::milliseconds decision_wait_timeout{5000};
     bool require_state_digest_per_step{false};
+#ifdef P03_TESTING
+    CoordinatorCheckpointHook checkpoint_hook;
+#endif
 };
 
 struct StepExecutionResult {

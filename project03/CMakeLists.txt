@@ -105,18 +105,36 @@ if(BUILD_TESTING)
     else()
         target_compile_options(p03_journal_worker_crash_probe PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror)
     endif()
+    add_executable(p03_r2b4b_producer tests/r2b4b_producer.cpp)
+    target_link_libraries(p03_r2b4b_producer PRIVATE p03_core p03_persistence_test Threads::Threads)
+    target_compile_definitions(p03_r2b4b_producer PRIVATE P03_TESTING)
+    if(MSVC)
+        target_compile_options(p03_r2b4b_producer PRIVATE /W4 /WX /permissive- /utf-8 /EHsc)
+    else()
+        target_compile_options(p03_r2b4b_producer PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror)
+    endif()
+    add_executable(p03_r2b4b_recovery tests/r2b4b_recovery.cpp)
+    target_link_libraries(p03_r2b4b_recovery PRIVATE p03_core p03_persistence Threads::Threads)
+    if(MSVC)
+        target_compile_options(p03_r2b4b_recovery PRIVATE /W4 /WX /permissive- /utf-8 /EHsc)
+    else()
+        target_compile_options(p03_r2b4b_recovery PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror)
+    endif()
     add_executable(p03_tests tests/test_main.cpp tests/types_tests.cpp
         tests/oms_tests.cpp tests/core_tests.cpp tests/funds_tests.cpp tests/harness_tests.cpp
         tests/scenario_tests.cpp tests/identity_tests.cpp tests/input_transaction_tests.cpp tests/admission_tests.cpp
         tests/journal_fact_tests.cpp tests/journal_format_tests.cpp tests/journal_writer_tests.cpp tests/journal_file_tests.cpp tests/journal_commit_tests.cpp tests/journal_admission_tests.cpp tests/journal_worker_tests.cpp tests/lifecycle_fact_tests.cpp tests/client_order_tests.cpp
         tests/strategy_identity_tests.cpp tests/local_sim_tests.cpp tests/local_delivery_tests.cpp tests/local_replay_tests.cpp tests/local_query_tests.cpp tests/planner_tests.cpp tests/quote_strategy_tests.cpp tests/local_runner_tests.cpp tests/market_state_tests.cpp tests/bounded_queue_tests.cpp tests/local_gate_tests.cpp tests/local_adapter_tests.cpp tests/local_ingress_tests.cpp tests/work_signal_tests.cpp tests/runtime_fault_tests.cpp tests/local_runtime_tests.cpp tests/runtime_quote_tests.cpp
-        tests/journal_worker_crash_tests.cpp tests/journal_scan_tests.cpp tests/business_journal_codec_tests.cpp tests/journal_coordinator_tests.cpp tests/core_replay_tests.cpp)
-    target_link_libraries(p03_tests PRIVATE p03_core p03_localsim p03_persistence_test Threads::Threads)
+        tests/journal_worker_crash_tests.cpp tests/journal_scan_tests.cpp tests/business_journal_codec_tests.cpp tests/journal_coordinator_tests.cpp tests/core_replay_tests.cpp
+        tests/r2b4b_recovery_tests.cpp)
+    target_link_libraries(p03_tests PRIVATE p03_core p03_localsim p03_persistence_test Threads::Threads bcrypt)
     target_compile_definitions(p03_tests PRIVATE P03_TESTING)
     add_dependencies(p03_tests p03_journal_file_crash_probe)
     add_dependencies(p03_tests p03_journal_commit_crash_probe)
     add_dependencies(p03_tests p03_journal_worker_death_probe)
     add_dependencies(p03_tests p03_journal_worker_crash_probe)
+    add_dependencies(p03_tests p03_r2b4b_producer)
+    add_dependencies(p03_tests p03_r2b4b_recovery)
     target_include_directories(p03_tests PRIVATE tests)
     # Test names are registered from actual TEST_CASE declarations, not a separate success list.
     file(GLOB test_sources CONFIGURE_DEPENDS tests/*_tests.cpp)
@@ -127,6 +145,14 @@ if(BUILD_TESTING)
             add_test(NAME "${test_name}" COMMAND p03_tests --case "${test_name}")
             set_tests_properties("${test_name}" PROPERTIES TIMEOUT 30)
         endforeach()
+    endforeach()
+
+    get_property(r2b4b_tests DIRECTORY PROPERTY TESTS)
+    foreach(test_name IN LISTS r2b4b_tests)
+        if(test_name MATCHES "^R2B4B_")
+            set_tests_properties("${test_name}" PROPERTIES
+                TIMEOUT 120 RUN_SERIAL TRUE LABELS "R2B4B")
+        endif()
     endforeach()
 
     add_executable(p03_worker_lifecycle_probe tests/worker_lifecycle_probe.cpp)
