@@ -26,6 +26,17 @@ std::uint32_t canonical_crc32(const std::string& canonical) noexcept {
         reinterpret_cast<const std::byte*>(canonical.data()), canonical.size()));
 }
 
+void wait_pause(std::chrono::steady_clock::time_point deadline,
+                std::chrono::steady_clock::time_point spin_deadline) noexcept {
+    const auto now = std::chrono::steady_clock::now();
+    if (now >= deadline) return;
+    if (now < spin_deadline) {
+        std::this_thread::yield();
+    } else {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+}
+
 bool covers(const JournalBatchBoundary& durable, const JournalBatchBoundary& required) noexcept {
     return durable.writer == required.writer &&
         durable.batch.value >= required.batch.value &&
@@ -224,6 +235,7 @@ struct JournalCoordinator::Impl {
     CoordinatorError wait_durable(const JournalBatchBoundary& boundary,
                                   std::chrono::milliseconds timeout, const char* stage) {
         const auto deadline = std::chrono::steady_clock::now() + timeout;
+        const auto spin_deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(2);
         for (;;) {
             const auto snap = worker_->snapshot();
             if (snap.state != JournalWorkerState::Running) {
@@ -241,12 +253,13 @@ struct JournalCoordinator::Impl {
             if (std::chrono::steady_clock::now() >= deadline) {
                 return fault(CoordinatorError::WaitDurableTimeout, stage, "durable timeout");
             }
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            wait_pause(deadline, spin_deadline);
         }
     }
 
     CoordinatorError acknowledge(const JournalBatchBoundary& boundary, const char* stage) {
         const auto deadline = std::chrono::steady_clock::now() + ack_wait_timeout_;
+        const auto spin_deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(2);
         for (;;) {
             const auto result = worker_->acknowledge(JournalDurabilityAcknowledgement{
                 identity_, boundary.batch, boundary.last});
@@ -282,7 +295,7 @@ struct JournalCoordinator::Impl {
                                          : CoordinatorError::AcknowledgeFutureBoundary,
                                      stage, "acknowledgement timeout");
                     }
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                    wait_pause(deadline, spin_deadline);
                     continue;
             }
             return fault(CoordinatorError::AcknowledgeFailed, stage,
