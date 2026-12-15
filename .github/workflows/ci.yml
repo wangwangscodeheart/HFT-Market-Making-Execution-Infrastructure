@@ -11,12 +11,12 @@ permissions:
 
 jobs:
   windows-msvc:
-    runs-on: windows-latest
+    # Verified delivery baseline is Visual Studio 2022 (v17) + MSVC 2022.
+    # Do not use windows-latest: it now points at the VS 2026 (v18) image,
+    # which has no "Visual Studio 17 2022" generator. windows-2022 ships
+    # Visual Studio Enterprise 2022, so no third-party setup action is needed.
+    runs-on: windows-2022
     timeout-minutes: 30
-    # Verified path: windows-latest ships Visual Studio 2022 with the MSVC
-    # toolchain; the "Visual Studio 17 2022" generator locates it directly.
-    # No third-party setup action is required. Linux/GCC/Clang sanitize path
-    # is retained in CMake but not part of the verified delivery baseline.
     steps:
       - uses: actions/checkout@v4
 
@@ -31,91 +31,28 @@ jobs:
 
       - name: Configure (Debug)
         working-directory: project03
-        shell: pwsh
-        run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Debug *> configure-debug.log
-          $code = $LASTEXITCODE
-          Get-Content configure-debug.log
-          if ($code -ne 0) {
-            $tail = (((Get-Content configure-debug.log -Tail 30) -join "`n") -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')
-            Write-Output "::error title=Configure Debug failed::$tail"
-          }
-          exit $code
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Debug
 
       - name: Build (Debug)
         working-directory: project03
-        shell: pwsh
-        run: |
-          cmake --build build --config Debug *> build-debug.log
-          $code = $LASTEXITCODE
-          Get-Content build-debug.log
-          if ($code -ne 0) {
-            $tail = (((Get-Content build-debug.log -Tail 30) -join "`n") -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')
-            Write-Output "::error title=Build Debug failed::$tail"
-          }
-          exit $code
+        run: cmake --build build --config Debug
 
       - name: Test (Debug)
         working-directory: project03
-        shell: pwsh
-        run: |
-          ctest --test-dir build -C Debug --output-on-failure *> test-debug.log
-          $code = $LASTEXITCODE
-          Get-Content test-debug.log
-          if ($code -ne 0) {
-            $tail = (((Get-Content test-debug.log -Tail 30) -join "`n") -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')
-            Write-Output "::error title=Test Debug failed::$tail"
-          }
-          exit $code
+        run: ctest --test-dir build -C Debug --output-on-failure
 
       - name: Configure (Release)
         working-directory: project03
-        shell: pwsh
-        run: |
-          cmake -S . -B build-rel -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release *> configure-release.log
-          $code = $LASTEXITCODE
-          Get-Content configure-release.log
-          if ($code -ne 0) {
-            $tail = (((Get-Content configure-release.log -Tail 30) -join "`n") -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')
-            Write-Output "::error title=Configure Release failed::$tail"
-          }
-          exit $code
+        run: cmake -S . -B build-rel -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
 
       - name: Build (Release)
         working-directory: project03
-        shell: pwsh
-        run: |
-          cmake --build build-rel --config Release *> build-release.log
-          $code = $LASTEXITCODE
-          Get-Content build-release.log
-          if ($code -ne 0) {
-            $tail = (((Get-Content build-release.log -Tail 30) -join "`n") -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')
-            Write-Output "::error title=Build Release failed::$tail"
-          }
-          exit $code
+        run: cmake --build build-rel --config Release
 
       - name: Test (Release)
         working-directory: project03
-        shell: pwsh
-        run: |
-          ctest --test-dir build-rel -C Release --output-on-failure *> test-release.log
-          $code = $LASTEXITCODE
-          Get-Content test-release.log
-          if ($code -ne 0) {
-            $tail = (((Get-Content test-release.log -Tail 30) -join "`n") -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')
-            Write-Output "::error title=Test Release failed::$tail"
-          }
-          exit $code
+        run: ctest --test-dir build-rel -C Release --output-on-failure
 
       - name: Run Demo (Release)
         working-directory: project03
-        shell: pwsh
-        run: |
-          .\build-rel\Release\p03_r4_localsim_demo.exe --journal "$env:RUNNER_TEMP\ci-demo.journal" *> demo.log
-          $code = $LASTEXITCODE
-          Get-Content demo.log
-          if ($code -ne 0) {
-            $tail = (((Get-Content demo.log -Tail 30) -join "`n") -replace '%','%25' -replace "`r",'' -replace "`n",'%0A')
-            Write-Output "::error title=Run Demo failed::$tail"
-          }
-          exit $code
+        run: .\build-rel\Release\p03_r4_localsim_demo.exe --journal "$env:RUNNER_TEMP\ci-demo.journal"
