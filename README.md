@@ -17,13 +17,34 @@ PROJECT 03 实现了一套可确定性重放、可持久化、可故障恢复的
 - `LocalSim` 模拟对手方完整交易闭环。
 - 可运行的 Demo、Benchmark、Stress、Soak 与只读诊断探针。
 
+## 核心性能与可靠性成果
+
+| 验证指标 | 实测结果 |
+|---|---|
+| CoreLoop 纯内存空状态 P50 / P99 | 0.5µs / 0.7µs |
+| CoreLoop 吞吐量 | 约 185 万次 Step/s |
+| 含持久化模拟订单 P50 / P99 | 1.01ms / 1.69ms |
+| Benchmark 重复验证 | 12 轮独立进程测量 |
+| 持续运行验证 | 30 分钟受控负载 |
+| 接受模拟订单 | 45,760 笔 |
+| Journal Replay | 1,174/1,174 成功 |
+| 非预期业务失败 | 0 |
+| 资源稳定性 | 句柄恒定，无持续内存增长 |
+| 全量自动化测试 | Debug / Release / ASan 各 763/763 PASS |
+| GitHub Actions | PASS |
+
+- Benchmark 数据为受控 Release 环境下的跨轮中位数。
+- CoreLoop 数据仅代表空状态纯内存路径。
+- Journaled Order 包含四次真实 `FlushFileBuffers`，不包含真实交易所网络延迟。
+- 30 分钟持续运行采用分批 Runtime 生命周期切换，不代表生产级长期 Soak。
+- 详细尾延迟、状态规模敏感性与环境波动数据（含不利样本与未确认项）保留在 [PERFORMANCE.md](project03/docs/PERFORMANCE.md) 与 [PERFORMANCE_STABILITY_REPORT.md](project03/docs/PERFORMANCE_STABILITY_REPORT.md)；机器可读验收证据见 [performance-stability-evidence.json](project03/docs/acceptance/2026-12-15-performance-stability-evidence.json)。
+
 ## V0.9 当前交付状态
 
 - **状态：V0.9 模拟交易系统，整体 CONDITIONAL PASS（条件性通过）。**
-- 本轮完成 V0.9 封板前的性能稳定性专项：在隔离的独立 Release 构建、固定负载模型下，12 轮重复测量可复现历史基线量级（`CoreLoop` 纯内存空状态 P50 0.5µs；`Journaled Order` P50 约 1.01ms；`FlushFileBuffers` 总计 P50 约 0.65ms）。
-- 此前验收记录中较慢的单次测量（CoreLoop P50 3.1µs、Journaled Order P50 4.9ms、Flush P50 1.9ms）在相同源码与相同 Release 配置下**未复现**；受控实验表明其与外部 CPU/磁盘竞争及调度条件一致，而非正式业务源码回归。详细证据、剩余不确定性及 30 分钟持续运行结果见 `project03/docs/PERFORMANCE_STABILITY_REPORT.md`。
-- 全量测试：Debug / Release / MSVC ASan 均为 **763/763 PASS**；`/W4 /WX` 零告警。
-- V0.9 业务契约、Journal 格式、Durable/ACK 边界、Fail-Closed 门禁、Dispatch Gate 约束未被削弱。
+- 性能稳定性专项在受控 Release 条件下通过（详见上方「核心性能与可靠性成果」及性能报告）。
+- 此前验收记录中较慢的单次测量（CoreLoop P50 3.1µs、Journaled Order P50 4.9ms、Flush P50 1.9ms）在相同源码与 Release 配置下**未复现**；受控实验表明其与外部 CPU/磁盘竞争及调度条件一致，而非正式业务源码回归；精确原因因缺失当时测量证据标记为未确认。
+- V0.9 业务契约、Journal 格式、Durable/ACK 边界、Fail-Closed 门禁、Dispatch Gate 约束未被削弱；`/W4 /WX` 零告警。
 
 ## 系统架构图
 
@@ -247,7 +268,7 @@ MSVC ASan（RelWithDebInfo）构建与运行方法见 `project03/docs/TESTING.md
 | 资源 | 句柄恒为 52；私有内存 1,244KB → 2,344KB 后平台波动（峰值 2,396KB，含 Harness 保留样本）；工作集峰值 6,652KB；无空闲忙等（29/30 窗口 idle CPU 0ms） |
 | 趋势说明 | 前 5 与后 5 窗口中位 P50 3.33→3.70ms、吞吐 26.0→25.3/s（−2.7%），与 CPU 有效频率/功率/热状态或核放置变化方向一致但未确认；Soak 后立即 `--bench` 恢复基线 0.5µs/0.992ms/0.639ms，无持续性系统缺陷证据 |
 
-**历史基线与最新差异结论**：历史交付基线与本轮受控 Release 基线一致（CoreLoop P50 0.5µs、Journaled Order P50 ≈1.01ms、Flush P50 ≈0.65ms）。最新验收单次记录中的较慢数值未在相同源码/Release 配置下复现；根因分析、对照实验与剩余不确定性见 `project03/docs/PERFORMANCE_STABILITY_REPORT.md`。
+**历史基线与最新差异结论**：历史交付基线与本轮受控 Release 基线一致（CoreLoop P50 0.5µs、Journaled Order P50 ≈1.01ms、Flush P50 ≈0.65ms）。最新验收单次记录中的较慢数值未在相同源码/Release 配置下复现；根因分析、对照实验与剩余不确定性见 [PERFORMANCE_STABILITY_REPORT.md](project03/docs/PERFORMANCE_STABILITY_REPORT.md)。
 
 ## 性能测量条件及波动说明
 
@@ -261,7 +282,7 @@ MSVC ASan（RelWithDebInfo）构建与运行方法见 `project03/docs/TESTING.md
 - CTest 注册名来自 `tests/*_tests.cpp` 中实际 `TEST_CASE(...)` 声明；另含独立生命周期/Worker 失败 fail-stop 与跨进程崩溃探针。
 - 当前基线：Debug 763/763 PASS、Release 763/763 PASS、MSVC ASan 763/763 PASS；`/W4 /WX` 零编译告警；ASan 无标记。
 - GitHub Actions 工作流位于 `.github/workflows/ci.yml`：在 `windows-2022`（VS 2022 基线）执行 Debug 配置/构建/CTest、Release 配置/构建/CTest，并运行 Release Demo。
-- 证据与命令：`project03/docs/TESTING.md`；精简机器可读验收 JSON 位于 `project03/docs/acceptance/`。
+- 证据与命令：`project03/docs/TESTING.md`；精简机器可读验收证据见 [performance-stability-evidence.json](project03/docs/acceptance/2026-12-15-performance-stability-evidence.json)。
 
 ## 正式文档入口
 
@@ -272,14 +293,15 @@ MSVC ASan（RelWithDebInfo）构建与运行方法见 `project03/docs/TESTING.md
 | `project03/docs/JOURNAL_AND_RECOVERY.md` | Journal 格式、Durable/ACK 与恢复/Replay 条件 |
 | `project03/docs/RECONCILIATION.md` | 模拟外部证据与对账边界 |
 | `project03/docs/DISPATCH_GATE.md` | Fail-Closed 门禁、Kill/Claim/Commit 与授权边界 |
-| `project03/docs/PERFORMANCE.md` | 历史与当前性能基线、测量口径与波动说明 |
-| `project03/docs/PERFORMANCE_STABILITY_REPORT.md` | 本轮性能稳定性专项完整报告（根因、对照实验、持续运行） |
+| [PERFORMANCE.md](project03/docs/PERFORMANCE.md) | 历史与当前性能基线、测量口径与波动说明 |
+| [PERFORMANCE_STABILITY_REPORT.md](project03/docs/PERFORMANCE_STABILITY_REPORT.md) | 本轮性能稳定性专项完整报告（根因、对照实验、持续运行） |
 | `project03/docs/TESTING.md` | 构建配置、测试矩阵、ASan 与证据采集 |
 | `project03/docs/LIMITATIONS.md` | 能力边界与剩余限制 |
 | `project03/docs/DELIVERY_REPORT.md` | V0.9 交付结论与范围 |
 | `project03/docs/ROADMAP.md` | V1.0 前置条件（真实 CTP、受信证书、Soak/SLA 等） |
 | `project03/docs/adr/ADR001–ADR010.md` | 架构决策记录 |
-| `project03/docs/acceptance/*.json` | 精简机器可读验收证据 |
+| [performance-stability-evidence.json](project03/docs/acceptance/2026-12-15-performance-stability-evidence.json) | 本轮精简机器可读性能稳定性验收证据 |
+| [2026-12-15-final-evidence.json](project03/docs/acceptance/2026-12-15-final-evidence.json) | 历史精简机器可读验收证据（保留） |
 | `project03/docs/_archive/README.md` | 历史归档索引与恢复命令（归档分支） |
 
 ## 当前系统限制
