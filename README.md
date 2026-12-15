@@ -1,20 +1,111 @@
 # HFT Market Making & Execution Infrastructure
 
-PROJECT03：C++20 买方交易执行基础设施。本仓库保存当前源码、测试、原始历史资料与封存证据。M1A 未获正式用户验收，M1C 尚未完成；不代表生产就绪或已接入 CTP。
+PROJECT 03 — C++20 low-latency trading execution and journal-recovery infrastructure (buy-side execution layer).
 
-完整背景、正式 V1.1、ADR、实现状态和恢复步骤见 [总报告](PROJECT03_COMPLETE_ARCHIVE_AND_RESUME_REPORT.md)。本仓库是封存后的新 Git 起点，不是此前开发的历史提交记录。
+**Current delivery: V0.9 — LocalSim simulated trading system.** This is **not** a production execution system. There is no CTP SDK, no real account login, no real order entry, no real market data, and the production dispatch gate stays closed without a valid `RecoveryCertificate`.
 
-用户提供的[长期发展路线与未来接管展望报告（V1.0-DRAFT）](PROJECT03_LONG_TERM_ROADMAP_AND_HANDOVER_OUTLOOK.md)按附件原文保存，作为规划参考，不变更架构或授权新开发。草案提及的三份旧封存报告已整合进上述总报告，原件可从封存 ZIP 取得；架构位于 `project03/docs/architecture/V1.1-approved.md`，ADR 位于 `handover_review/PROJECT03_CODEX_HANDOVER/adr/`。
+## Repository entry
 
-## 完整封存 ZIP
+The C++ project lives under `project03/`:
 
-原始 ZIP 超过 GitHub 个人账户 LFS 单文件上限，按原始字节拆为 Git LFS 分片，原 ZIP 未重新压缩或修改。克隆后恢复：
-
-```powershell
-git lfs pull
-powershell -NoProfile -ExecutionPolicy Bypass -File archive-parts/restore.ps1
+```
+project03/            C++20 trading engine (CMake entry: project03/CMakeLists.txt)
+  include/p03/        Public headers
+  src/                Production sources
+  tests/              CTest suite + crash/fault probes
+  examples/           Example programs
+  diagnostics/        Performance probes / benchmarks
+  scripts/            Build and capture scripts (PowerShell)
+  docs/               Formal engineering documentation
+  demos/              (repo root) JS/HTML workstation visualization
 ```
 
-分片顺序和 SHA-256 见 [manifest.json](archive-parts/manifest.json)。恢复脚本拒绝覆盖已有 ZIP，并核验分片与最终 ZIP。原 ZIP 的 SHA-256 为 `6faed74c9f68ec8869dbb7c8c04ecef8d468d82c40118d604c8b5f55152f3e4a`。
+Formal docs: `project03/docs/` — `ARCHITECTURE.md`, `BUSINESS_INVARIANTS.md`, `JOURNAL_AND_RECOVERY.md`, `RECONCILIATION.md`, `DISPATCH_GATE.md`, `PERFORMANCE.md`, `TESTING.md`, `LIMITATIONS.md`, `ROADMAP.md`, `DELIVERY_REPORT.md`, `adr/ADR001–ADR010.md`. Superseded working notes are archived under `project03/docs/_archive/`.
 
-历次 `project03/evidence-local` 原始日志、来源归档和结果一并保存。构建缓存及可重建二进制已清理；`preserved-build-evidence` 保留从缓存中提取的原始日志和配置。恢复开发需新运行名重新构建，不能用缺少产物的旧目录宣称核验通过。
+## Core capabilities (V0.9)
+
+- **Deterministic single-writer core** — `CoreLoop::step` is the only business-writing entry point; all other code reads const views.
+- **OMS / Risk / Funds / Position** — order four-state machine, risk pre-allocation, funds coverage evidence, four-bucket position (LongToday/LongYesterday/ShortToday/ShortYesterday).
+- **Append-only journal** — CRC'd batch/record format, WAL-style write with `FILE_FLAG_WRITE_THROUGH`, Durable/ACK persistence boundary.
+- **Journal coordinator / worker** — Input Durable + ACK → `CoreLoop::step` → Decision Durable linearization over a bounded admission queue.
+- **Crash recovery / deterministic replay** — read-only prefix scan (R1 Scanner), Marker Config/Anchor rebuild, event-by-event `CoreState` replay with `StepResult`/Digest comparison.
+- **Reconciliation** — controlled `FakeSource` external evidence; pure `Candidate` judgment (not an authorization).
+- **Fail-closed dispatch gate** — `JournaledDispatchGate` serializes Claim/Commit/Kill under one mutex; production endpoint closed without `RecoveryCertificate`; `LocalSim` bound to `p03.localsim.v1`.
+- **LocalSim closed loop** — simulated counterparty with journaled order/cancel/trade reports, replay verification.
+- **Demo / Benchmark / Stress** — runnable `p03_r4_localsim_demo`, `--bench`, `--stress N`.
+
+## What V0.9 does NOT provide
+
+- Real CTP / live trading, real account login, real order entry.
+- Production-trusted `RecoveryCertificate` or real external reconciliation.
+- Physical power-loss safety, TSan, long soak, or production SLA.
+- End-to-end real-exchange latency.
+
+These are explicitly V1.0/R5 scope (see `project03/docs/ROADMAP.md`).
+
+## Latency boundaries (do not conflate)
+
+| Boundary | Meaning |
+|---|---|
+| Pure in-memory CoreLoop | sub-µs step, no journal |
+| Journaled Order | journal write/sync + ACK + gate + LocalSim (~1 ms) |
+| LocalSim closed loop | simulated counterparty only, no network |
+| Real exchange end-to-end | not implemented |
+
+## Build (Windows / MSVC — verified environment)
+
+From `project03/`:
+
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
+```
+
+Release:
+
+```powershell
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+
+## Demo / Benchmark / Stress
+
+From `project03/build/Release/`:
+
+```powershell
+.\p03_r4_localsim_demo.exe              # default closed-loop demo
+.\p03_r4_localsim_demo.exe --bench      # segmented benchmark (CoreLoop / journaled order / gate / journal / flush)
+.\p03_r4_localsim_demo.exe --stress 512 # short stress: quotes, fills, cancels, dedup, risk rejections
+.\p03_r4_localsim_demo.exe --journal <path>
+```
+
+Demo output (example):
+
+```
+buy_error=0 buy_order=1 buy_permit=1
+sell_error=0 sell_order=2 sell_permit=2
+fill1_error=0 fill2_error=0
+cancel_error=0 cancel_reports=2
+gate_total=3 returned=3 ...
+replay_status=2 replay_failure=0 replay_orders=2 replay_trades=2 replay_position=2
+```
+
+## Performance baseline (Release, short-term, not SLA)
+
+Environment: Intel Core i7-14650HX, Windows 11, 16 GB RAM, MSVC Release, no CTP/network.
+
+- CoreLoop Step: P50≈0.5µs, P99≈0.7µs, ≈1.79M/s (n=1,000,000, pure memory)
+- Journaled Order: P50≈1.01ms, P99≈1.56ms, ≈934/s (n=1024)
+- FlushFileBuffers: total P50≈0.65ms, 4 calls/order
+- Stress 512: 0 failures; order P50≈0.98ms, P99≈1.61ms
+
+Pre-optimization journaled order P50≈63ms (root cause: `sleep_for(1ms)` coordinator polling under Windows timer quantization); reduced to ≈1ms without changing journal format, ACK, or write sequence.
+
+## Test matrix
+
+Debug / Release / MSVC ASan: 763/763 PASS each; `/W4 /WX` zero warnings; R4 gate/LocalSim 7/7; R3 related 159/159. Tests regenerated by a clean rebuild — not cited from history.
+
+## License / audience
+
+Intended for C++ high-performance trading-system engineers and technical reviewers. See `project03/docs/LIMITATIONS.md` for the honest capability boundary.

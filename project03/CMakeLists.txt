@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(project03 VERSION 0.1.0 LANGUAGES CXX)
+project(project03 VERSION 0.9.0 LANGUAGES CXX)
 find_package(Threads REQUIRED)
 
 option(P03_SANITIZE "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
