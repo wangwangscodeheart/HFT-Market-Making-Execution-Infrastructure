@@ -31,4 +31,4 @@ See `docs/ROADMAP.md` §V1.0 (CTP SDK, test environment, trusted identity, `Reco
 
 ## Historical records
 
-Iterative working notes (ROUNDxx, M1A/M1B/M1C/M1D phase reports, probe logs) are preserved under `docs/_archive/` as superseded historical material and are not current-version claims.
+Iterative working notes (ROUNDxx, M1A/M1B/M1C/M1D phase reports, probe logs) are not part of the current baseline. The historical index is `docs/_archive/README.md`; originals are preserved on `archive/pre-repository-cleanup-2026-12-15` at `bbd75cfaa18e8f46ed3d4c4f868d1b7276aaddf1` (recovery commands are in that index). They are not current-version claims.

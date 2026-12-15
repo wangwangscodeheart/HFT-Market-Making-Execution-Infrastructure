@@ -12,16 +12,22 @@ permissions:
 jobs:
   windows-msvc:
     runs-on: windows-latest
-    # Verified path: MSVC 2022 + Visual Studio 17 2022 generator, x64.
-    # Linux/GCC/Clang sanitize path is retained in CMake but not part of the
-    # verified delivery baseline; do not force an unverified cross-platform job.
+    timeout-minutes: 30
+    # Verified path: windows-latest ships Visual Studio 2022 with the MSVC
+    # toolchain; the "Visual Studio 17 2022" generator locates it directly.
+    # No third-party setup action is required. Linux/GCC/Clang sanitize path
+    # is retained in CMake but not part of the verified delivery baseline.
     steps:
       - uses: actions/checkout@v4
-        with:
-          lfs: true
 
-      - name: Setup MSVC build environment
-        uses: ilammy/msvc-devkit-cmake@v1
+      - name: Report build environment
+        shell: pwsh
+        run: |
+          cmake --version
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (Test-Path $vswhere) {
+            & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          }
 
       - name: Configure (Debug)
         working-directory: project03

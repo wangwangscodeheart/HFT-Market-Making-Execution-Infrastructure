@@ -1,0 +1,112 @@
+{
+  "schema": "p03.repository-governance.final-acceptance.v1",
+  "date_utc": "2026-12-15",
+  "base_commit": "959150dc3c27c9f30aa4386d1ab3680256ea54a6",
+  "scope": "Fresh clean out-of-tree rebuild and verification of the repository-governance finalization branch state (workflow fix, archive slimming, stale-doc removal are docs/CI-only relative to base_commit)",
+  "source_integrity": {
+    "unchanged_paths_vs_base_commit": [
+      "project03/src",
+      "project03/include",
+      "project03/tests",
+      "project03/examples",
+      "project03/diagnostics",
+      "project03/scripts",
+      "project03/CMakeLists.txt"
+    ],
+    "unchanged_verified": true
+  },
+  "environment": {
+    "os": "Microsoft Windows 11 家庭版 中文版 10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "memory_gb": 15.7,
+    "cmake": "4.4.2",
+    "generator": "Visual Studio 17 2022",
+    "platform": "x64",
+    "compiler_id": "MSVC",
+    "compiler_version": "19.44.35228.0"
+  },
+  "tests": {
+    "method": "clean configure + build + ctest in fresh out-of-tree build directories under %TEMP%",
+    "debug": { "passed": 763, "total": 763, "exit_code": 0, "ctest_wall_s": 47.15 },
+    "release": { "passed": 763, "total": 763, "exit_code": 0, "ctest_wall_s": 32.13 },
+    "msvc_asan_relwithdebinfo": {
+      "passed": 763,
+      "total": 763,
+      "exit_code": 0,
+      "ctest_wall_s": 140.28,
+      "asan_marker_present": false
+    },
+    "cxx_compiler_warnings_or_errors": 0,
+    "build_tool_notes": "MSBuild emitted MSB8029 only because build dirs are under TEMP, and LNK4300 for ASan + /INCREMENTAL:NO; no C/C++ compiler warnings or errors (targets use /W4 /WX)."
+  },
+  "demo": {
+    "configuration": "Release",
+    "exit_code": 0,
+    "output": {
+      "buy_error": 0,
+      "buy_order": 1,
+      "buy_permit": 1,
+      "sell_error": 0,
+      "sell_order": 2,
+      "sell_permit": 2,
+      "fill1_error": 0,
+      "fill2_error": 0,
+      "cancel_error": 0,
+      "cancel_reports": 2,
+      "gate_total": 3,
+      "gate_returned": 3,
+      "gate_aborted": 0,
+      "gate_open": 1,
+      "gate_kill": 0,
+      "replay_status": 2,
+      "replay_failure": 0,
+      "replay_orders": 2,
+      "replay_trades": 2,
+      "replay_position": 2
+    }
+  },
+  "benchmark_release_measured_in_this_run": {
+    "note": "Measured on the same host class as docs/PERFORMANCE.md during final acceptance. This run is slower than the documented V0.9 delivery baseline; that documented baseline is kept unchanged in docs/PERFORMANCE.md and is not overwritten by this record.",
+    "core_step": {
+      "n": 1000000,
+      "p50_us": 3.1,
+      "p95_us": 3.3,
+      "p99_us": 3.7,
+      "p999_us": 135.3,
+      "max_us": 21584,
+      "throughput_per_sec": 245458
+    },
+    "journaled_order": {
+      "n": 1024,
+      "p50_us": 4912.8,
+      "p95_us": 6944.9,
+      "p99_us": 12091.3,
+      "p999_us": 19133.7,
+      "max_us": 26737.5,
+      "throughput_per_sec": 187.033
+    },
+    "flush_total": { "n": 1024, "p50_us": 1896.7, "p95_us": 2794, "p99_us": 3769.8, "p999_us": 7286, "max_us": 8477.8 },
+    "flush_calls_per_order": { "n": 1024, "p50": 4, "p99": 4 }
+  },
+  "stress_release_measured_in_this_run": {
+    "cycles": 512,
+    "accepted_orders": 1024,
+    "risk_rejections": 512,
+    "duplicate_fills": 512,
+    "failures": 0,
+    "elapsed_s": 14.5685,
+    "cycles_per_sec": 35.1443,
+    "order": { "n": 1024, "p50_us": 4939.3, "p95_us": 6433.8, "p99_us": 13059.1, "p999_us": 28096.9, "max_us": 77319.3 },
+    "cycle": { "n": 512, "p50_us": 27066.5, "p95_us": 35665, "p99_us": 45147.4, "p999_us": 115994, "max_us": 115994 }
+  },
+  "documented_v09_baseline": {
+    "source": "project03/docs/PERFORMANCE.md (delivery measurement; unchanged)",
+    "core_step": { "p50_us": 0.5, "p99_us": 0.7, "p999_us": 1.6, "throughput_per_sec": 1790000 },
+    "journaled_order": { "p50_ms": 1.01, "p99_ms": 1.56, "throughput_per_sec": 934 },
+    "flush_total": { "p50_ms": 0.65, "calls_per_order": 4 },
+    "stress_512": { "failures": 0, "order_p50_ms": 0.98, "order_p99_ms": 1.61 }
+  },
+  "raw_logs_tracked": false,
+  "evidence_local_tracked": false,
+  "notes": "Raw logs and evidence-local/ stay local and gitignored; this tracked JSON is the concise machine-readable acceptance summary. Test counts are from a clean rebuild, not historical logs."
+}

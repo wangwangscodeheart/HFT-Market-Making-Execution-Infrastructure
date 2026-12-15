@@ -2,7 +2,7 @@
 
 ## Measurement basis
 
-Environment: Intel Core i7-14650HX (16C/24T), Windows 11 10.0.26300, 16 GB RAM, MSVC Release build, single-process Demo `--bench`; no real CTP/network. These are **short-term baselines**, not long-term soak or production SLA.
+Environment: Intel Core i7-14650HX (16C/24T), Windows 11 10.0.26300, 16 GB RAM, MSVC Release build, single-process Demo `--bench`; no real CTP/network. These are **short-term baselines**, not long-term soak or production SLA. The machine-readable final acceptance summary is `docs/acceptance/2026-12-15-final-evidence.json`.
 
 ## Baselines (Release)
 
