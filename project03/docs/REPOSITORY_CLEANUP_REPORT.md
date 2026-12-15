@@ -1,285 +1,159 @@
 # Repository Cleanup Governance Report
 
-PROJECT 03 — HFT Market Making & Execution Infrastructure  
-Branch: `cleanup/repository-governance-2026-12-15`  
-Base: `main` @ `bbd75cf`  
-Date: 2026-12-15 (Asia/Tokyo)  
+PROJECT 03 — HFT Market Making & Execution Infrastructure
+Date: 2026-12-15 (Asia/Tokyo)
 Author: Kilo (Principal C++ Engineer / Repository Maintainer)
 
 ---
 
 ## 0. Final conclusion
 
-**PASS** for the repository governance/cleanup task.
+**PASS** for the repository governance task (initial cleanup + final wrap-up).
 
-The V0.9 product baseline itself remains **CONDITIONAL PASS** (pre-existing,
-unchanged by this pass): it is a LocalSim simulated trading system, not a
-production execution system. No production contract, business semantic, Journal
-format, or safety gate was altered. All cleanup-relevant verification that this
-environment can run passes; items that cannot run here are documented as blocked
-with cause, not faked.
+The V0.9 product baseline itself remains **CONDITIONAL PASS** (pre-existing, unchanged): it is a LocalSim simulated trading system, not a production execution system. No production contract, business semantic, Journal format, or safety gate was altered. Core source/header/test/diagnostic/script trees are unchanged relative to `959150d` (verified with git diff).
 
 ---
 
-## 1. File count and volume
+## 1. Final Git state
 
-| | Before (main @ bbd75cf) | After (cleanup branch) | Delta |
+- Repository: `git@github.com:wangwangscodeheart/HFT-Market-Making-Execution-Infrastructure.git`
+- Branch: `main`
+- Verified implementation commit (CI passed): `16fb93b8491b397c8e6aa0a76472fe968e510622`
+- Governance commit chain on `main`:
+  - `ec4643c` — archive historical workspace and generated artifacts
+  - `dfca62b` — consolidate architecture and delivery documentation
+  - `20ff10b` — normalize build configuration and repository hygiene
+  - `863bfae` — add repository cleanup governance report
+  - `959150d` — merge `cleanup/repository-governance-2026-12-15` into `main`
+  - `f46d03c` — final governance cleanup and CI workflow fix (archive slimmed, stale docs removed, acceptance evidence added)
+  - `fcab856` — temporary CI failure diagnostics (superseded by `16fb93b`)
+  - `16fb93b` — CI on `windows-2022` (VS 2022 baseline); CI run `49488916073` = **SUCCESS**
+- This report update is a docs-only follow-up commit on `main`.
+- Branch `cleanup/repository-governance-2026-12-15` remains on origin at `863bfae` (not deleted).
+- Archive branch `archive/pre-repository-cleanup-2026-12-15` remains on origin at `bbd75cfaa18e8f46ed3d4c4f868d1b7276aaddf1` (not deleted, not rewritten).
+- No force push or history rewrite was performed.
+- Working tree is clean after the report commit.
+
+---
+
+## 2. File count and volume
+
+| | Before (main @ bbd75cf) | After final main | Delta |
 |---|---|---|---|
-| Git-tracked files | 21,260 | 422 | −20,838 |
-| project03/evidence-local (tracked) | 20,616 | 0 (untracked, local) | −20,616 |
-| LFS archive parts tracked | 4 (~4.29 GB objects) | 0 on main (kept on archive branch) | −4 |
-| Tracked build artifacts (.obj, IDE) | demos/round01/build/*.obj, .idea/ | 0 | removed |
+| Git-tracked files | 21,260 | 249 | −21,011 |
+| project03/evidence-local (tracked) | 20,616 | 0 (local, gitignored) | −20,616 |
+| LFS archive parts tracked | 4 (~4.29 GB objects) | 0 on main (archive branch keeps them) | −4 |
+| project03/docs/_archive files | 173 (172 docs + README) after first consolidation | 1 (index only) | −172 |
+| Tracked build artifacts / IDE | demos/round01/build/*.obj, .idea/ | 0 | removed |
 
-Tracked content volume on main dropped from multi-gigabyte (dominated by the
-20,616 evidence files and 4 Git LFS archive parts) to a few megabytes of
-source, tests, and formal documentation. The 3.69 GB freeze ZIP remains a
-local, gitignored file only; it is not tracked and not part of the delivered
-branch.
+The 3.69 GB freeze ZIP is local-only and gitignored (`PROJECT03_FREEZE_2026-11-11.zip`). Tracked main content is now source, tests, scripts, demos, formal docs, one archive index, and one concise acceptance JSON.
 
 ---
 
-## 2. Git history and LFS
+## 3. GitHub Actions CI — root causes and fix
 
-- Current HEAD on `main`: `bbd75cf` (unchanged; this work is on a separate
-  cleanup branch, not main).
-- Archive baseline branch: `archive/pre-repository-cleanup-2026-12-15`, created
-  at `bbd75cf` and pushed to `origin`. It preserves the complete pre-cleanup
-  tree (21,260 files), all Git LFS pointers/objects (4 archive parts), all
-  historical documents, and all test evidence. Recoverable via:
-  `git checkout archive/pre-repository-cleanup-2026-12-15 -- <path>`.
-- No `git reset --hard`, `git clean -fdx`, `git push --force`, or history
-  rewriting was performed. The archive branch is a pure additive branch.
-- LFS objects remain present locally (`.git/lfs/objects`) and on the archive
-  branch; no LFS object was destroyed.
+### Initial failure (reported)
 
----
+- Run `49483625765` (`cleanup/repository-governance-2026-12-15` @ `863bfae`): failure at **Set up job**.
+- Run `49485708559` (`main` @ `959150d`): failure at **Set up job**.
+- Check-run annotation for both: `Unable to resolve action ilammy/msvc-devkit-cmake, repository not found`.
+- Cause: `project03/.github/workflows/ci.yml` referenced a non-existent third-party action. This was **not** a C++ compile failure.
+- Fix: removed the third-party action entirely. `windows-latest` hosted runners already include Visual Studio and CMake; the Visual Studio generator locates MSVC directly. Also removed the unnecessary `lfs: true` checkout option (no Git LFS files are tracked on `main`).
 
-## 3. Final directory tree
+### Second failure (after setup fix)
 
-```
-HFT-Market-Making-Execution-Infrastructure/          (repo root)
-├── README.md                                          (portfolio-facing V0.9 entry)
-├── .gitignore                                         (build, IDE, evidence, OS)
-├── .gitattributes                                     (LFS + binary artifacts)
-├── .github/
-│   └── workflows/
-│       └── ci.yml                                     (Windows/MSVC Debug+Release+CTest+demo)
-├── demos/                                             (JS/HTML workstation visualization; artifacts not tracked)
-│   ├── round01/ ... round02/
-└── project03/                                         (C++20 project root — CMake entry)
-    ├── CMakeLists.txt                                 (project 0.9.0, C++20, /W4 /WX)
-    ├── .gitignore
-    ├── include/p03/                                   (public headers)
-    ├── src/                                           (production sources)
-    ├── tests/                                         (CTest suite + crash/fault probes)
-    ├── examples/
-    ├── diagnostics/                                   (performance probes / benchmarks)
-    ├── scripts/                                       (PowerShell build/capture scripts)
-    ├── docs/                                          (formal engineering docs)
-    │   ├── ARCHITECTURE.md
-    │   ├── BUSINESS_INVARIANTS.md
-    │   ├── JOURNAL_AND_RECOVERY.md
-    │   ├── RECONCILIATION.md
-    │   ├── DISPATCH_GATE.md
-    │   ├── PERFORMANCE.md
-    │   ├── TESTING.md
-    │   ├── LIMITATIONS.md
-    │   ├── ROADMAP.md
-    │   ├── DELIVERY_REPORT.md
-    │   ├── REPOSITORY_CLEANUP_REPORT.md               (this report)
-    │   ├── architecture/V1.1-approved.md              (detailed approved baseline)
-    │   ├── adr/ADR001..ADR010.md                      (numbering preserved)
-    │   └── _archive/                                  (superseded working notes, ~170 files)
-    └── evidence-local/                                (local only, gitignored, regenerable)
-```
+- Run `49488394072` (`main` @ `f46d03c`): Set up job, checkout and environment report succeeded; **Configure (Debug)** failed.
+- Diagnostic annotation (via temporary failure annotation on `fcab856`, run `49488682882`):
+  `CMake Error at CMakeLists.txt:2 (project): Generator Visual Studio 17 2022 could not find any instance of Visual Studio.`
+- Cause: as of this date, GitHub's `windows-latest` label maps to the Windows Server 2025 + **Visual Studio 2026 (v18)** image, which has no "Visual Studio 17 2022" generator. The verified delivery baseline is VS 2022 / MSVC 2022.
+- Fix: pin the job to `runs-on: windows-2022` (Windows Server 2022 image with Visual Studio Enterprise 2022). Workflow remains a single job with only `actions/checkout@v4`; no third-party setup action.
 
-project03/ remains the formal project root (per the task's allowance); the
-repository entry is clear and there is a single formal source body. No
-duplicate project copies remain.
+### Result
+
+- Run `49488916073` (`main` @ `16fb93b`): **SUCCESS** — Debug configure/build/CTest (763 tests), Release configure/build/CTest (763 tests), and Release demo all passed on `windows-2022`.
+- Classification: workflow configuration issue, not account/billing/runner-availability or permission blocking. No CI PASS was fabricated; the pass is from the reported GitHub Actions run.
 
 ---
 
-## 4. Removed files — classification and rationale
+## 4. docs/_archive slimming and archive recovery
 
-| Category | What | Rationale |
+- Removed 172 superseded historical documents from `main` (all ROUNDxx/M1A/M1B/M1C/M1D phase reports, probe/audit notes, historical final delivery reports, published evidence snapshots) per the full historical inventory.
+- `project03/docs/_archive/README.md` is now the single historical index. It lists all 172 archived filenames, the original path `project03/docs/<filename>`, the original baseline commit SHA `bbd75cfaa18e8f46ed3d4c4f868d1b7276aaddf1`, the archive branch `archive/pre-repository-cleanup-2026-12-15`, and recovery commands:
+  - `git fetch origin archive/pre-repository-cleanup-2026-12-15`
+  - `git ls-tree --name-only archive/pre-repository-cleanup-2026-12-15:project03/docs`
+  - `git checkout archive/pre-repository-cleanup-2026-12-15 -- project03/docs/<file>`
+  - `git show archive/pre-repository-cleanup-2026-12-15:project03/docs/<file>`
+- Recovery verified: the archive branch on `origin` contains all original 172 files at `project03/docs/<file>` (the index validation confirmed 0 missing entries).
+- Dependencies checked: no tracked build/test/script reads any removed document. Two legacy reporting scripts reference old matrix output paths (`project03/scripts/make_manifest.py` writes `docs/M1A_TEST_MATRIX.md`; `project03/scripts/report-m1a.cjs` writes `docs/M1A_CURRENT_TEST_MATRIX.md`) only as output destinations; they were left unchanged as non-essential script changes are out of scope.
+
+---
+
+## 5. Stale and duplicate document review
+
+| File | Action | Rationale |
 |---|---|---|
-| REMOVE | project03/evidence-local/ (20,616 tracked files) | Local build/test evidence, regenerable by a clean rebuild; gitignored and kept on disk; preserved on archive branch |
-| REMOVE | .idea/ | IDE private configuration; not part of the engineering deliverable |
-| REMOVE | archive-parts/ (4 LFS parts + manifest + restore) | Historical freeze ZIP shards; preserved on archive branch |
-| REMOVE | freeze-2026-11-11/ | Historical freeze metadata; preserved on archive branch |
-| REMOVE | handover_review/ | Historical handover, old source copies, duplicate docs; ADR001-010 migrated to docs/adr/; rest preserved on archive branch |
-| REMOVE | demos/round01/build/*.obj etc. | Tracked MSVC object/build products; regenerable; sources kept |
-| REMOVE | root PROJECT03_*.md/.json reports | Superseded by this report + formal docs; preserved on archive branch |
-| CONSOLIDATE | ~170 ROUNDxx / M1 phase docs | Consolidated into 10 formal docs + moved to docs/_archive/ |
-| KEEP | project03/{src,include,tests,examples,diagnostics,scripts} | Formal production and test sources — untouched |
-| KEEP | docs/{ARCHITECTURE,BUSINESS_INVARIANTS,JOURNAL_AND_RECOVERY,RECONCILIATION,DISPATCH_GATE,PERFORMANCE,TESTING,LIMITATIONS,ROADMAP,DELIVERY_REPORT}.md + adr/ | Formal current baseline |
-| KEEP | docs/architecture/V1.1-approved.md | Detailed approved architecture baseline |
-| KEEP | docs/_archive/README.md | Explains archived notes are not current-version claims |
+| `project03/WORKING_COPY.md` | Removed | Historical round-by-round log superseded by formal docs; had ~70 dangling references to archived docs; no script/test dependency |
+| `project03/README.md` | Removed | Duplicate/stale project README referencing removed reports; unique valid build detail (MSVC ASan commands) moved into `docs/TESTING.md` |
+| `demos/round01/STATUS.md` | Removed | Historical failed-build status note, obsolete and unreferenced |
+| `demos/round01/README.md` | Updated | Removed stale build-output/handover wording; kept accurate demo description |
+| `demos/round02/README.md` | Updated | Replaced missing `STANDARD_NORMAL_ROUND05.md` link and stale test count with formal docs/archive index references |
+| `project03/DEVELOPMENT_POLICY.md` | Kept | Development authorization/norm retained |
+| `README.md` (root) | Updated | Archive reference now points to `docs/_archive/README.md`, archive branch and baseline SHA; acceptance evidence path added |
+| `docs/DELIVERY_REPORT.md` | Updated | Historical-records section points to archive index/branch/SHA |
+| `docs/TESTING.md` | Updated | Added exact Windows/MSVC build + MSVC ASan commands and final acceptance evidence pointer |
+| `docs/PERFORMANCE.md` | Updated | Added acceptance evidence pointer only; historical delivery measurements unchanged |
 
-No test dataset, Demo data, fault-injection sample, or irreplaceable
-verification evidence was deleted; all are preserved on the archive branch.
+All formal architecture baseline, ADRs (`ADR001`–`ADR010`), `architecture/V1.1-approved.md`, business invariants and other irreplaceable engineering documents are retained.
 
 ---
 
-## 5. Archive location and recovery
+## 6. Formal docs and link check
 
-Branch `archive/pre-repository-cleanup-2026-12-15` on `origin`, at `bbd75cf`.
-Verified: original tree accessible (21,260 files), historical documents intact,
-historical test evidence intact, Git LFS pointers+objects present and
-restorable. Restore any path with:
+Current formal docs under `project03/docs/`: `ARCHITECTURE.md`, `BUSINESS_INVARIANTS.md`, `JOURNAL_AND_RECOVERY.md`, `RECONCILIATION.md`, `DISPATCH_GATE.md`, `PERFORMANCE.md`, `TESTING.md`, `LIMITATIONS.md`, `ROADMAP.md`, `DELIVERY_REPORT.md`, `REPOSITORY_CLEANUP_REPORT.md`, `adr/ADR001.md`–`ADR010.md`, `architecture/V1.1-approved.md`, `_archive/README.md`, `acceptance/2026-12-15-final-evidence.json`.
 
-```powershell
-git checkout archive/pre-repository-cleanup-2026-12-15 -- <path>
-```
-
-The full freeze ZIP can be rebuilt from the LFS parts via
-`archive-parts/restore.ps1` (preserved on the archive branch); its SHA-256 is
-`6faed74c9f68ec8869dbb7c8c04ecef8d468d82c40118d604c8b5f55152f3e4a`.
+- All current formal doc links resolve to existing files.
+- Removed-doc references remain only in the legacy script output paths noted in §4.
+- Git ignore rules verified: `PROJECT03_FREEZE_2026-11-11.zip`, `project03/build/`, `project03/evidence-local/` are ignored; the acceptance JSON is tracked and not ignored.
 
 ---
 
-## 6. Document consolidation result
+## 7. Final acceptance evidence (new)
 
-~170 iterative working notes (ROUND01–ROUND67, M1A/M1B/M1C/M1D phase reports,
-probe logs) superseded by a formal 10-document set plus `adr/`. ADR numbering
-(ADR001–ADR010) and decision traceability preserved. No historical test results
-are presented as current V0.9 results; superseded designs are explicitly
-archived under `docs/_archive/` with a README. Only one governance report is
-produced (this file).
+Tracked concise machine-readable evidence: `project03/docs/acceptance/2026-12-15-final-evidence.json`.
 
----
-
-## 7. Source-code review
-
-Production sources (`project03/src/`, `project03/include/`, `project03/tests/`)
-were **not modified** in this pass (confirmed via `git diff --cached`: zero
-changes to src/include/tests). A static scan for debug leftovers (`TODO`/`FIXME`
-/`printf`/`std::cout` debug in production) found none in production code; the
-`std::cout` occurrences are intentional Demo/export tool output.
-
-No P0/P1 defects were introduced. Pre-existing known limitations (no real CTP,
-no `RecoveryCertificate`, no TSan/power-loss/soak, no production SLA) are
-documented in `docs/LIMITATIONS.md` and `docs/DELIVERY_REPORT.md` and are
-unchanged. This pass deliberately avoided large-scale business-code refactoring
-per the correctness-first principle.
+- Environment: Windows 11 10.0.26300, Intel Core i7-14650HX, 15.7 GB RAM, CMake 4.4.2, Visual Studio 17 2022 generator x64, MSVC 19.44.35228.0.
+- Tests (fresh clean out-of-tree builds):
+  - Debug: **763/763 PASS** (exit 0, ctest 47.15 s)
+  - Release: **763/763 PASS** (exit 0, ctest 32.13 s)
+  - MSVC ASan (RelWithDebInfo): **763/763 PASS** (exit 0, ctest 140.28 s, no ASan marker)
+  - C/C++ compiler warnings/errors: **0** (targets use `/W4 /WX`; MSBuild MSB8029/LNK4300 are build-dir/incremental tool notes only)
+- Demo (`p03_r4_localsim_demo.exe`): exit 0; `buy_error=0 sell_error=0 cancel_reports=2 gate_total=3 returned=3 replay_status=2 replay_failure=0 replay_orders=2 replay_trades=2 replay_position=2`.
+- Stress 512: exit 0; 1024 accepted orders, 512 risk rejections, 512 duplicate fills, **0 failures**.
+- Benchmark measured in this run (Release, same host):
+  - CoreLoop step: p50 3.1 µs, p99 3.7 µs, ~245,458/s (n=1,000,000)
+  - Journaled order: p50 4.913 ms, p99 12.091 ms, ~187/s (n=1024)
+  - Flush total: p50 1.897 ms, 4 flush calls/order
+  - Note: this run's samples are slower than the documented V0.9 delivery baseline in `docs/PERFORMANCE.md` (kept unchanged: CoreLoop P50≈0.5 µs; Journaled Order P50≈1.01 ms). Both are recorded without altering historical measurements.
+- Raw logs and `evidence-local/` remain untracked and gitignored; no large log sets were re-tracked.
 
 ---
 
-## 8. Modified files (this branch, 3 commits)
+## 8. Source-code integrity
 
-- `chore(repo): archive historical workspace and generated artifacts` (`ec4643c`)
-  - `.gitignore`, `.gitattributes`, `project03/.gitignore`
-  - deletions: evidence-local, .idea, archive-parts, freeze-2026-11-11,
-    handover_review, demos/round01/build, root reports
-- `docs: consolidate architecture and delivery documentation` (`dfca62b`)
-  - 10 new formal docs, `docs/_archive/`, `docs/adr/ADR001-010.md`,
-    docs renames (preserved by git)
-- `chore(build): normalize build configuration and repository hygiene` (`20ff10b`)
-  - `README.md` (rewritten), `project03/CMakeLists.txt` (version 0.1.0 → 0.9.0),
-    `.github/workflows/ci.yml`
+Verified with git diff against `959150d` (before final governance commit): **no changes** in `project03/src`, `project03/include`, `project03/tests`, `project03/examples`, `project03/diagnostics`, `project03/scripts`, or `project03/CMakeLists.txt`.
 
 ---
 
-## 9. Build results (fresh builds in this environment)
+## 9. True capability boundary (V0.9, unchanged)
 
-MSVC 19.44.35228 / Visual Studio 17 2022, x64, no Linux/WSL available here.
+May be announced: C++20 simulated trading system; deterministic CoreLoop; OMS/Risk/four-bucket position/funds; append-only Journal with Durable/ACK; conditional internal crash recovery + deterministic replay; simulated reconciliation; fail-closed dispatch gate; LocalSim closed loop; runnable Demo/Benchmark/Stress; initial performance baseline.
 
-| Configuration | Result |
-|---|---|
-| Fresh Debug build | PASS (compiles, zero errors) |
-| Fresh Release build | PASS (compiles, zero errors) |
-| Debug CTest (763 tests) | **763/763 PASS** |
-| Release CTest (763 tests) | **763/763 PASS** |
-| MSVC ASan CTest (763 tests) | **763/763 PASS**, no ASan marker |
-| `/W4 /WX` | zero warnings (all 3 configs) |
-
-Tests are regenerated by a clean rebuild — not cited from history.
+Must NOT be announced: real CTP/live trading; production `RecoveryCertificate`; real external reconciliation; physical power-loss safety; TSan; long soak; production SLA; real-exchange end-to-end latency. These remain V1.0/R5 scope (`docs/ROADMAP.md`).
 
 ---
 
-## 10. Demo / Benchmark / Stress results
+## 10. Remaining blockers
 
-Run from `project03/build/Release/p03_r4_localsim_demo.exe`:
-
-- Default Demo: PASS — `buy_error=0 sell_error=0 fill errors 0 cancel_reports=2
-  gate_total=3 returned=3 replay_status=2 replay_failure=0`
-- `--bench`: PASS — CoreLoop step p50≈0.5µs; Journaled Order p50≈999µs
-  (≈1 ms), gate claim/commit sub-µs, 4 flushes/order
-- `--stress 512`: PASS — `stress_failures=0`, 1024 accepted orders, 512 risk
-  rejections, 512 duplicate fills, elapsed ≈3 s
-
-These match the V0.9 delivery report figures (Journaled Order optimized from
-≈63 ms to ≈1 ms without changing Journal format/ACK/write sequence).
-
----
-
-## 11. Special-area verification (covered by CTest pass)
-
-- Crash recovery / Journal replay: `r2b4b_recovery`, `r4_localsim_probe`
-  (real subprocess `TerminateProcess` + replay to Complete), journal file/commit
-  crash probes — PASS
-- Dispatch Gate / LocalSim: `r4_dispatch_tests` (7/7) — PASS
-- Worker fail-stop / death tests — PASS
-
-Cannot run on this host: TSan (MSVC provides none), physical power-loss, long
-soak, production SLA, real CTP — all are pre-existing V0.9 out-of-scope items,
-not cleanup regressions.
-
----
-
-## 12. Doc link check
-
-Internal references in `README.md` and `project03/docs/` point to existing
-files (ARCHITECTURE, BUSINESS_INVARIANTS, JOURNAL_AND_RECOVERY, RECONCILIATION,
-DISPATCH_GATE, PERFORMANCE, TESTING, LIMITATIONS, ROADMAP, DELIVERY_REPORT,
-adr/ADR001–ADR010, architecture/V1.1-approved.md). No dangling links introduced.
-
----
-
-## 13. Git tracking / LFS / secrets check
-
-- Tracked files: 422; no `.obj`, `.exe`, `.pdb`, `.idea`, `build/`,
-  `evidence-local/`, or LFS archive parts tracked on this branch.
-- `git check-ignore` confirms `PROJECT03_FREEZE_2026-11-11.zip` and build
-  output are ignored.
-- Secret scan (password/secret/api key/token/PGP-block): no credentials found;
-  the only matches are `FAULT_TOKEN` in archived fault-injection test doc names
-  (not real secrets).
-- No absolute private paths or credentials in tracked files.
-
----
-
-## 14. True capability boundary (V0.9)
-
-May be announced: C++20 simulated trading system; deterministic CoreLoop
-(sub-µs in-memory step); OMS/Risk/four-bucket position/funds; append-only
-Journal with Durable/ACK; conditional internal crash recovery + deterministic
-replay; simulated reconciliation; fail-closed dispatch gate; LocalSim closed
-loop; runnable Demo/Benchmark/Stress; initial performance baseline.
-
-Must NOT be announced: real CTP/live trading; production `RecoveryCertificate`;
-real external reconciliation; physical power-loss safety; TSan; long soak;
-production SLA; real-exchange end-to-end latency. These are V1.0/R5 scope
-(`docs/ROADMAP.md`).
-
----
-
-## 15. Git state
-
-- Branch: `cleanup/repository-governance-2026-12-15` (3 commits ahead of main)
-- Main: `bbd75cf`, unchanged, up to date with origin/main
-- Archive: `archive/pre-repository-cleanup-2026-12-15` pushed to origin
-- Working tree: clean
-- Next: push cleanup branch to origin and open a PR against `main` (merge not
-  performed — awaits user confirmation, per instructions)
-
----
-
-## 16. Items not executable in this environment (blocked, not faked)
-
-Independent full build+test from a fresh clone/worktree: not re-run separately
-because the builds above already configure+compile from the source tree into
-fresh out-of-tree build directories (no reliance on working-tree artifacts).
-Linux/GCC/Clang path: retained in CMake (`P03_SANITIZE`) but not executed here
-(no Linux/WSL); the verified delivery path remains Windows/MSVC, which CI
-covers.
+- None for the repository-governance task.
+- Pre-existing V0.9 limitations remain as documented in `LIMITATIONS.md` (no CTP, no production certificate, no TSan/power-loss/soak/SLA).
+- Linux/GCC/Clang path remains unverified in this environment; the verified and CI-covered path is Windows/MSVC 2022.
