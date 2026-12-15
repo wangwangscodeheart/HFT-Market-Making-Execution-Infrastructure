@@ -432,6 +432,10 @@ JournaledGateSnapshot LocalSimJournaledRuntime::gate_snapshot() const {
     return gate_.snapshot();
 }
 
+CoordinatorSnapshot LocalSimJournaledRuntime::coordinator_snapshot() const {
+    return coordinator_.snapshot();
+}
+
 } // namespace p03
 
 

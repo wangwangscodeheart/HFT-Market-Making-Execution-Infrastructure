@@ -61,6 +61,33 @@ Test names are discovered from actual `TEST_CASE(...)` declarations in `tests/*_
 - TSan is not executed (MSVC provides none; no Linux/WSL in the verified environment).
 - Physical power loss, long soak, and production SLA are not verified in V0.9.
 
+## Controlled sustained mode (soak)
+
+`p03_r4_localsim_demo.exe --soak <seconds>` (Release) runs a bounded, paced sustained-trading verification using existing LocalSim JournaledRuntime facilities:
+
+- 20 cycles per Runtime/Journal batch (60 of 64 Gate slots), new Runtime/Journal per batch, normal `shutdown()`, per-batch Journal Replay verification and temporary Journal cleanup.
+- 60-second windows: ~50 seconds active trading (one cycle per ~50 ms target pacing, Windows timer quantization makes it ~64 ms/cycle) + ~10 seconds idle with a Runtime open (verifies no idle busy-spin).
+- Prints per-window and final summary: accepted orders, risk rejections, duplicate fills, failures, journal bytes/file max, replay counts, queue high-water/max in-flight/waiting counts, worker/coordinator state check counts, latency percentiles, CPU%, host CPU%, working set/private bytes, handles, idle CPU.
+
+The 2026-12-15 V0.9 verification ran `--soak 1800`: 30 windows, 22,880 cycles, 45,760 accepted orders, 22,880 risk rejections, 22,880 duplicate fills, 0 failures, 1,174/1,174 replays `Complete`, handles constant 52, no unbounded memory growth, queue high-water 1. See `docs/PERFORMANCE_STABILITY_REPORT.md` and `docs/acceptance/2026-12-15-performance-stability-evidence.json`. This is a controlled ~30-minute run, not a production-grade long soak (60-minute extension not performed).
+
 ## Final acceptance evidence
 
-A concise machine-readable summary (test counts, toolchain/environment, performance baseline samples and demo/stress outcome) is stored at `docs/acceptance/2026-12-15-final-evidence.json`. Raw build logs and `evidence-local/` remain local, gitignored, and are not tracked.
+- Historical single-run evidence (kept unchanged): `docs/acceptance/2026-12-15-final-evidence.json`.
+- Controlled performance-stability evidence (2026-12-15): `docs/acceptance/2026-12-15-performance-stability-evidence.json`.
+- Raw build logs, per-round benchmark outputs, probe JSON and soak logs remain local under `project03/evidence-local/`, gitignored, and are not tracked.
+
+## V0.9 performance-stability regression results (fresh rebuild)
+
+| Configuration / suite | Result |
+|---|---|
+| Debug full CTest | 763/763 PASS |
+| Release full CTest | 763/763 PASS |
+| MSVC ASan full CTest | 763/763 PASS, 0 ASan markers |
+| Release R2B4B cross-process crash recovery | 20/20 PASS |
+| Release R4/GATE/LOCALSIM/DISPATCH targeted | 34/34 PASS |
+| Release JOURNAL/CORE_REPLAY/R4-LocalSim focused | 319/319 PASS |
+| Release Demo (fresh journal) | buy/sell/fills/cancel/gate clean, replay_status=2 failure=0 |
+| Release Stress 512 (3 runs) | 0 failures each; elapsed 2.98–3.07s; order P50 988–990µs, P99 1.47–1.61ms |
+| Release `--bench` x12 (isolated) | Core P50 0.5µs; Journal P50 median 1009.3µs; Flush P50 median 647.8µs |
+| Release `--soak 1800` | 0 failures, 1,174/1,174 replays Complete, resources bounded |

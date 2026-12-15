@@ -73,6 +73,9 @@ public:
     [[nodiscard]] Error shutdown();
     [[nodiscard]] SimQueryResult query(QueryId query) const;
     [[nodiscard]] JournaledGateSnapshot gate_snapshot() const;
+    // Read-only diagnostic snapshot of coordinator/worker progress and bounded queues.
+    // It does not grant dispatch authority or mutate any business state.
+    [[nodiscard]] CoordinatorSnapshot coordinator_snapshot() const;
     [[nodiscard]] const JournaledDispatchGate& gate() const noexcept { return gate_; }
     [[nodiscard]] const LocalSimVenue& venue() const noexcept { return venue_; }
     [[nodiscard]] const std::filesystem::path& journal_path() const noexcept {
