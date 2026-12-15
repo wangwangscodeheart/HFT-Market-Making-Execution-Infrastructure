@@ -369,14 +369,110 @@ int run_demo(const std::filesystem::path& journal_path, bool benchmark) {
     return 0;
 }
 
+int run_stress(std::size_t cycles) {
+    constexpr std::size_t batch_cycles = 20;
+    const auto core = make_core();
+    std::vector<double> order_us;
+    std::vector<double> cycle_us;
+    std::size_t failures = 0;
+    std::size_t risk_rejections = 0;
+    std::size_t duplicate_fills = 0;
+    std::size_t accepted_orders = 0;
+    std::size_t completed_cycles = 0;
+    const auto all_start = std::chrono::steady_clock::now();
+    for (std::size_t batch_start = 0; batch_start < cycles; batch_start += batch_cycles) {
+        const std::size_t count = std::min(batch_cycles, cycles - batch_start);
+        auto config = make_runtime_config();
+        const auto stamp = static_cast<unsigned long long>(
+            std::chrono::steady_clock::now().time_since_epoch().count());
+        const auto journal = std::filesystem::temp_directory_path() /
+            ("p03_r4_stress_" + std::to_string(stamp) + "_" + std::to_string(batch_start) + ".journal");
+        LocalSimJournaledRuntime runtime(std::move(config));
+        if (runtime.start(journal) != Error::None) {
+            std::cerr << "stress start failed\n";
+            return 1;
+        }
+        if (runtime.reference_mark(4000, 1000).error != CoordinatorError::None) {
+            std::cerr << "stress mark failed\n";
+            return 1;
+        }
+        LogicalTime now = 2000;
+        for (std::size_t index = 0; index < count; ++index) {
+            const auto cycle_start = std::chrono::steady_clock::now();
+            const auto global = batch_start + index;
+            const auto buy = runtime.submit_order(
+                order(core, Side::Buy, 2, 4000, "stress-buy-" + std::to_string(global)),
+                now += 1000);
+            if (buy.error == Error::None && buy.order) {
+                ++accepted_orders;
+                order_us.push_back(static_cast<double>(buy.timing.total_ns) / 1000.0);
+                const auto fill1 = runtime.execute_fill(*buy.order,
+                    "stress-" + std::to_string(global) + "-1", 1, 4000, now += 1000);
+                const auto fill2 = runtime.execute_fill(*buy.order,
+                    "stress-" + std::to_string(global) + "-2", 1, 4000, now += 1000);
+                const auto duplicate = runtime.execute_fill(*buy.order,
+                    "stress-" + std::to_string(global) + "-2", 1, 4000, now += 1000);
+                if (fill1.error != Error::None || fill2.error != Error::None) ++failures;
+                if (duplicate.error == Error::Duplicate) ++duplicate_fills;
+                else if (duplicate.error != Error::None) ++failures;
+            } else {
+                if (failures < 8) std::cerr << "stress buy fail global=" << global << " error=" << static_cast<int>(buy.error) << " gate=" << static_cast<int>(buy.gate_reason) << " called=" << buy.called << " detail=" << buy.detail << "\\n";
+                ++failures;
+            }
+            const auto rejected = runtime.submit_order(
+                order(core, Side::Buy, 1, 5000, "stress-reject-" + std::to_string(global)),
+                now += 1000);
+            if (rejected.error != Error::None && !rejected.called) ++risk_rejections;
+            else if (rejected.error == Error::None) ++failures;
+
+            const auto sell = runtime.submit_order(
+                order(core, Side::Sell, 1, 4000, "stress-sell-" + std::to_string(global)),
+                now += 1000);
+            if (sell.error == Error::None && sell.order) {
+                ++accepted_orders;
+                order_us.push_back(static_cast<double>(sell.timing.total_ns) / 1000.0);
+                const auto cancel = runtime.cancel(
+                    *sell.order, CancelActionId{7, static_cast<std::uint64_t>(index) + 1}, now += 1000);
+                if (cancel.error != Error::None) ++failures;
+            } else {
+                if (failures < 8) std::cerr << "stress sell fail global=" << global << " error=" << static_cast<int>(sell.error) << " gate=" << static_cast<int>(sell.gate_reason) << " called=" << sell.called << " detail=" << sell.detail << "\\n";
+                ++failures;
+            }
+            const auto cycle_end = std::chrono::steady_clock::now();
+            cycle_us.push_back(std::chrono::duration<double, std::micro>(cycle_end - cycle_start).count());
+            ++completed_cycles;
+        }
+        (void)runtime.shutdown();
+        std::error_code ignored;
+        std::filesystem::remove(journal, ignored);
+    }
+    const auto elapsed = std::chrono::duration<double>(
+        std::chrono::steady_clock::now() - all_start).count();
+    std::cout << "stress_cycles=" << completed_cycles
+              << " stress_accepted_orders=" << accepted_orders
+              << " stress_risk_rejections=" << risk_rejections
+              << " stress_duplicate_fills=" << duplicate_fills
+              << " stress_failures=" << failures
+              << " stress_elapsed_s=" << elapsed
+              << " stress_cycles_per_sec=" << (elapsed > 0.0 ? completed_cycles / elapsed : 0.0)
+              << '\n';
+    print_stats("stress_order", stats(order_us, elapsed));
+    print_stats("stress_cycle", stats(cycle_us, elapsed));
+    return failures == 0 ? 0 : 1;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     bool benchmark = false;
+    std::size_t stress_cycles = 0;
     std::filesystem::path journal;
     for (int index = 1; index < argc; ++index) {
         const std::string arg = argv[index];
         if (arg == "--bench") benchmark = true;
+        if (arg == "--stress" && index + 1 < argc) {
+            try { stress_cycles = std::stoull(argv[++index]); } catch (...) { stress_cycles = 0; }
+        }
         if (arg == "--journal" && index + 1 < argc) journal = argv[++index];
     }
     std::error_code error;
@@ -389,6 +485,7 @@ int main(int argc, char** argv) {
     } else {
         std::filesystem::create_directories(journal.parent_path(), error);
     }
+    if (stress_cycles != 0) return run_stress(stress_cycles);
     const int result = run_demo(journal, benchmark);
     return result;
 }
