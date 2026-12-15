@@ -1,2 +1,59 @@
-# The immutable archive is uploaded losslessly as Git LFS parts (see archive-parts/manifest.json).
+# === HFT Market Making & Execution Infrastructure — repository hygiene ====
+
+# --- Historical freeze archive (kept locally only, never committed) --------
 /PROJECT03_FREEZE_2026-11-11.zip
+
+# --- Build output (CMake / MSVC / Ninja / MinGW) ---------------------------
+/build/
+build-*/
+project03/build/
+project03/build-*/
+demos/*/build/
+*.obj
+*.exe
+*.dll
+*.pdb
+*.idb
+*.ilk
+*.exp
+*.lib
+*.dylib
+*.so
+*.a
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+Testing/
+*.cmake
+compile_commands.json
+*.rsp
+
+# --- IDE / editor private configuration ------------------------------------
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.suo
+*.opensdf
+*.sdf
+*.code-workspace
+
+# --- Python / script caches ------------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+
+# --- Local evidence / runtime artifacts (regenerated, never committed) -----
+project03/evidence-local/
+*.journal
+demo.journal
+*.log
+
+# --- OS metadata -----------------------------------------------------------
+.DS_Store
+Thumbs.db

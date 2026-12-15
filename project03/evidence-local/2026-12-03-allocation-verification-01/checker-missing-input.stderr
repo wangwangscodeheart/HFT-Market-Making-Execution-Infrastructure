@@ -1,1 +1,0 @@
-usage: node check-core-allocation-probe.cjs RAW_JSON_FILE | --self-test-input RAW_JSON_FILE
