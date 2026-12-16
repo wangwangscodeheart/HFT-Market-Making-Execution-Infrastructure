@@ -1,6 +1,20 @@
 # Delivery Report (V0.9)
 
+## Post-freeze patch V0.9.2 (2026-12-16)
+
+**Status: FINAL PATCH PASS — PROJECT 03 SEALED (post-freeze concurrency correctness patch scope).**
+
+- Base commit `5fcc3a24a0a92196cf1a491e2fb3db68d3b6faf7`; source/test fix commit `206a07345f9cf3bc8d5589c213dc6b12f76f5824`; annotated tag `project03-v0.9.2-hardened` (historical tags unchanged).
+- Defect fixed: `JournaledDispatchGate::last_reason_` was written without `mutex_` in `enqueue_production()` and four `enqueue_simulation()` precheck rejection branches while read/locked elsewhere. Full `enqueue_production`/`enqueue_simulation` paths now execute under the existing single `mutex_`; branch/rejection priority, fail-closed production behavior, permit state machine, Durable/ACK and evidence/fence contracts unchanged. No atomic conversion, no new locks, no extra lock on the valid LocalSim enqueue path.
+- Related audit: `LocalAdapterSession::ingress_snapshot()` now enforces the existing owner-thread contract (foreign-thread data-race risk closed). Other reviewed concurrency modules showed no confirmed local defects; details in `docs/CONCURRENCY_HARDENING_REPORT.md`.
+- Verification: fresh MSVC Debug/Release/ASan full CTest **771/771 PASS** each (ASan zero markers); targeted Release suites R4/GATE/LOCALSIM/DISPATCH 41/41, Coordinator/Worker/Journal 176/176, Replay/Recovery/R3 104/104, Adapter/Runtime/LocalSim 65/65; Demo replay `Complete`, Stress 512 x3 0 failures; focused probe repeated 20x PASS.
+- Sanitizers: MSVC ASan full suite clean; real Linux TSan CI job `linux-tsan-gate` reproduced the baseline data race on `5fcc3a2` and verified the fixed gate clean. Full-project TSan remains unverified (Windows-only Win32 journal paths).
+- Performance: bounded 5-round alternating baseline/fixed Gate benchmark - valid LocalSim enqueue unchanged (same single lock count; median throughput ~1.97M/s -> ~2.07M/s); production/precheck rejection paths add one uncontended mutex (median throughput ~34.3M/s -> ~23.9M/s and ~22.1M/s -> ~18.4M/s); claim/commit/concurrent diagnostic-during-commit within noise; full LocalSim demo/bench/stress preserved (~0.98ms journaled order P50, flush ~0.64ms). Historical performance data unchanged; details in `docs/CONCURRENCY_HARDENING_REPORT.md`.
+- CI on source-fix commit: `https://github.com/wangwangscodeheart/HFT-Market-Making-Execution-Infrastructure/actions/runs/49819454485` — `windows-msvc` PASS, `linux-tsan-gate` PASS. Evidence: `docs/acceptance/2026-12-16-concurrency-hardening-evidence.json`.
+
 ## Status
+
+**V0.9 LocalSim simulated trading system — CONDITIONAL PASS.**
 
 **V0.9 LocalSim simulated trading system — CONDITIONAL PASS.**
 
@@ -28,7 +42,7 @@
 - Real CTP / live trading capability.
 - Production-trusted `RecoveryCertificate` / real external account reconciliation.
 - Unverified `EmergencyCancel` special path.
-- Physical power-loss safety / TSan / production-grade long soak (days/weeks; the 30-minute controlled run is not equivalent) / production SLA / hard real-time guarantees.
+- Physical power-loss safety / full-project TSan (only focused JournaledDispatchGate TSan probe is verified in Linux CI) / production-grade long soak (days/weeks; the 30-minute controlled run is not equivalent) / production SLA / hard real-time guarantees.
 
 ## V1.0 prerequisites
 

@@ -58,7 +58,7 @@ Test names are discovered from actual `TEST_CASE(...)` declarations in `tests/*_
 
 ## Scope
 
-- TSan is not executed (MSVC provides none; no Linux/WSL in the verified environment).
+- Local environment has no TSan (MSVC provides none; no Linux/WSL distro). A dedicated Linux CI job `linux-tsan-gate` compiles `journaled_dispatch_gate.cpp` + `types.cpp` + `r4_gate_tsan_probe.cpp` with `g++ -fsanitize=thread`, reproduces the baseline `last_reason_` data race on commit `5fcc3a2`, and verifies the fixed gate is TSan-clean. Full-project TSan is not executed (Windows-only Win32 journal file code).
 - Physical power loss, long soak, and production SLA are not verified in V0.9.
 
 ## Controlled sustained mode (soak)
@@ -91,3 +91,23 @@ The 2026-12-15 V0.9 verification ran `--soak 1800`: 30 windows, 22,880 cycles, 4
 | Release Stress 512 (3 runs) | 0 failures each; elapsed 2.98–3.07s; order P50 988–990µs, P99 1.47–1.61ms |
 | Release `--bench` x12 (isolated) | Core P50 0.5µs; Journal P50 median 1009.3µs; Flush P50 median 647.8µs |
 | Release `--soak 1800` | 0 failures, 1,174/1,174 replays Complete, resources bounded |
+
+## V0.9.2 post-freeze concurrency hardening (2026-12-16, fresh out-of-tree rebuilds)
+
+| Configuration / suite | Result |
+|---|---|
+| MSVC Debug full CTest | **771/771 PASS** |
+| MSVC Release full CTest | **771/771 PASS** |
+| MSVC ASan full CTest (RelWithDebInfo) | **771/771 PASS**, 0 ASan markers |
+| Release R4/GATE/LOCALSIM/DISPATCH targeted | **41/41 PASS** |
+| Release Coordinator/Worker/Journal targeted | **176/176 PASS** |
+| Release Replay/Recovery/R3 targeted | **104/104 PASS** |
+| Release Adapter/Runtime/LocalSim targeted | **65/65 PASS** |
+| Debug/ASan new targeted cases | **8/8 PASS** each |
+| Release Demo fresh journal | PASS (`replay_status=2`, `failure=0`) |
+| Release Stress 512 x3 | 0 failures each; elapsed 3.08/3.15/2.95s |
+| Focused probe repeat (Release) | 20/20 PASS |
+| Linux TSan CI `linux-tsan-gate` | PASS (baseline race reproduced, fixed gate clean) |
+| Windows MSVC CI `windows-msvc` | PASS (Debug/Release build + CTest + Release Demo) |
+
+New tests/targets: `tests/r4_gate_concurrency_tests.cpp` (6 CTest cases), `ADAPTER_ingress_snapshot_requires_owner_while_gate_snapshot_is_shared_safe` (1 case), standalone `p03_r4_gate_tsan_probe` (`R4_GATE_concurrency_tsan_probe` CTest + Linux TSan source), and `p03_gate_concurrency_benchmark` diagnostic. Raw logs remain local under `evidence-local/2026-12-16-concurrency-hardening/`; concise evidence: `docs/acceptance/2026-12-16-concurrency-hardening-evidence.json`. Full details: `docs/CONCURRENCY_HARDENING_REPORT.md`.

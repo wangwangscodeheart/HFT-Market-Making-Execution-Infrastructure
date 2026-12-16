@@ -1,0 +1,123 @@
+{
+  "schema": "p03.concurrency-hardening-evidence.v1",
+  "date": "2026-12-16",
+  "repository": "git@github.com:wangwangscodeheart/HFT-Market-Making-Execution-Infrastructure.git",
+  "project": "PROJECT 03 (老三) HFT Market Making & Execution Infrastructure",
+  "branch": "main",
+  "base_commit": "5fcc3a24a0a92196cf1a491e2fb3db68d3b6faf7",
+  "source_fix_commit": "206a07345f9cf3bc8d5589c213dc6b12f76f5824",
+  "release_tag": "project03-v0.9.2-hardened",
+  "conclusion": {
+    "patch": "FINAL PATCH PASS — PROJECT 03 SEALED",
+    "overall_v09_delivery": "CONDITIONAL PASS",
+    "scope": "post-freeze concurrency correctness patch: JournaledDispatchGate diagnostic synchronization + owner guard on LocalAdapterSession ingress snapshot; no real CTP, no production certificate/gate opening, no architecture/business state-machine change"
+  },
+  "defect": {
+    "file": "project03/src/journaled_dispatch_gate.cpp",
+    "confirmed": "last_reason_ (plain enum) written without mutex_ in enqueue_production and four enqueue_simulation precheck branches while last_reason()/other paths use mutex_ -> C++ data race",
+    "fixed": "all JournaledDispatchGate public operations including full enqueue_production/enqueue_simulation paths use the existing single mutex_; last_reason_ remains mutex-guarded (no atomic)",
+    "adjacent_fix": "LocalAdapterSession::ingress_snapshot() now calls require_owner() before reading owner-mutated ingress state"
+  },
+  "concurrency_contract": {
+    "gate_shared_single_mutex": true,
+    "enqueue_callers": "any calling thread, serialized by mutex_",
+    "const_queries": "snapshot/permit/kill_active/last_reason are mutex-guarded and safe concurrently; last_reason is shared diagnostic and may be overwritten; Decision.reason is per-call",
+    "update_evidence_vs_claim": "supported, serialized; claim/commit evaluate eligibility at their own linearization point",
+    "config_immutable_after_construction": true,
+    "linearization_point": "mutex_ critical section of each public operation",
+    "last_reason_choice": "same mutex_ as Gate state; atomic rejected (no split synchronization model, no relaxed atomic, no extra lock on success path)"
+  },
+  "reproduction": {
+    "local_environment": "Windows/MSVC 19.44; no TSan in MSVC; WSL has no installed Linux distro; local TSan unavailable",
+    "functional_baseline_windows": "new concurrency tests and probe passed functionally on baseline (not evidence of race absence)",
+    "real_tsan_ci": {
+      "workflow_job": "linux-tsan-gate",
+      "toolchain": "ubuntu-latest g++ -std=c++20 -O1 -g -fsanitize=thread -fno-omit-frame-pointer -pthread",
+      "scope": "project03/src/journaled_dispatch_gate.cpp + project03/src/types.cpp + project03/tests/r4_gate_tsan_probe.cpp",
+      "baseline_commit": "5fcc3a24a0a92196cf1a491e2fb3db68d3b6faf7",
+      "baseline_race_reproduced": true,
+      "baseline_step": "completed success (probe exited nonzero with WARNING: ThreadSanitizer: data race)",
+      "fixed_tsan_clean": true,
+      "fixed_step": "completed success (probe exited 0, no ThreadSanitizer report)"
+    }
+  },
+  "tests": {
+    "ctest_total_after_patch": 771,
+    "debug_full": {"passed": 771, "total": 771, "exit_code": 0},
+    "release_full": {"passed": 771, "total": 771, "exit_code": 0},
+    "msvc_asan_full": {"passed": 771, "total": 771, "exit_code": 0, "asan_markers": 0},
+    "targeted_release": {
+      "R4_GATE_LOCALSIM_DISPATCH": {"passed": 41, "total": 41},
+      "COORDINATOR_WORKER_JOURNAL": {"passed": 176, "total": 176},
+      "REPLAY_RECOVERY_R3": {"passed": 104, "total": 104},
+      "ADAPTER_RUNTIME_LOCALSIM": {"passed": 65, "total": 65},
+      "new_targeted_debug": {"passed": 8, "total": 8},
+      "new_targeted_asan": {"passed": 8, "total": 8}
+    },
+    "new_ctest_cases": [
+      "R4_GATE_concurrency_production_reject_and_reason_read",
+      "R4_GATE_concurrency_simulation_precheck_rejections",
+      "R4_GATE_concurrency_kill_enqueue_and_evidence_updates",
+      "R4_GATE_concurrency_claim_commit_and_permit_queries",
+      "R4_GATE_concurrency_snapshot_consistency_and_mixed_flow",
+      "R4_GATE_boundary_capacity_duplicate_unknown_and_valid_flow",
+      "ADAPTER_ingress_snapshot_requires_owner_while_gate_snapshot_is_shared_safe",
+      "R4_GATE_concurrency_tsan_probe"
+    ],
+    "release_demo": {"exit_code": 0, "replay_status": 2, "replay_failure": 0, "gate_total": 3, "gate_returned": 3},
+    "release_stress_512_rounds": [
+      {"elapsed_s": 3.08216, "failures": 0, "order_p50_us": 991.4, "order_p99_us": 1751.4},
+      {"elapsed_s": 3.14893, "failures": 0, "order_p50_us": 985.2, "order_p99_us": 1827.7},
+      {"elapsed_s": 2.94964, "failures": 0, "order_p50_us": 975.0, "order_p99_us": 1757.4}
+    ],
+    "probe_repeats_release": {"attempts": 20, "passed": 20}
+  },
+  "sanitizer_coverage": {
+    "msvc_asan": "full CTest 771/771 PASS, zero ASan markers (RelWithDebInfo /fsanitize=address /Zi)",
+    "tsan": "focused Linux CI probe only: baseline red, fixed green; full-project TSan unverified (Windows-only Win32 journal paths)"
+  },
+  "performance": {
+    "environment": "Windows 11 Home 10.0.26300, Intel i7-14650HX 16C/24T, 16GB RAM, MSVC 19.44.35228, CMake 4.4.2, Release /O2 /Ob2 /DNDEBUG /W4 /WX; no affinity/power changes",
+    "method": "standalone p03_gate_concurrency_benchmark, alternating 5 rounds baseline/fixed, per-call steady_clock timing included, percentile index floor(p*n) clamped to n-1; historical controlled stability caveats retained (P/E core, background CPU/disk, Windows timer quantization)",
+    "baseline_gate_source_commit": "5fcc3a24a0a92196cf1a491e2fb3db68d3b6faf7",
+    "fixed_gate_source_commit": "206a07345f9cf3bc8d5589c213dc6b12f76f5824",
+    "benchmark_binary_sha256": {
+      "baseline": "6706c8f8c125f211ad8041b740d36d7e5786cc0ff534907adeba9f266361752c",
+      "fixed": "5fae05031d3c356ecf1f2bb90af4df2a048db8fc5762849d6d3af1061b9708ca"
+    },
+    "fixed_gate_source_sha256": "4336ea02e44557d246ca0726d3b02cb7112562b88a558e8a5627af0363cbed4a",
+    "success_path_added_locks": 0,
+    "rejection_path_added_locks": 1,
+    "metrics_5_round_medians": [
+      {"name": "valid_local_sim_enqueue", "samples": 8192, "baseline_p50_ns": 400, "fixed_p50_ns": 400, "baseline_p99_ns": 800, "fixed_p99_ns": 700, "baseline_throughput_per_s": 1971000, "fixed_throughput_per_s": 2068000, "fixed_vs_baseline_pct": 4.9, "baseline_worst_max_ns": 41800, "fixed_worst_max_ns": 103800},
+      {"name": "production_reject", "samples": 200000, "baseline_p50_ns": 0, "fixed_p50_ns": 0, "baseline_p99_ns": 100, "fixed_p99_ns": 100, "baseline_throughput_per_s": 34330000, "fixed_throughput_per_s": 23910000, "fixed_vs_baseline_pct": -30.4, "baseline_worst_max_ns": 31200, "fixed_worst_max_ns": 19400},
+      {"name": "simulation_precheck_reject", "samples": 200000, "baseline_p50_ns": 0, "fixed_p50_ns": 0, "baseline_p99_ns": 100, "fixed_p99_ns": 100, "baseline_throughput_per_s": 22080000, "fixed_throughput_per_s": 18430000, "fixed_vs_baseline_pct": -16.5, "baseline_worst_max_ns": 27600, "fixed_worst_max_ns": 73400},
+      {"name": "last_reason_query", "samples": 200000, "baseline_p50_ns": 0, "fixed_p50_ns": 0, "baseline_p99_ns": 100, "fixed_p99_ns": 100, "baseline_throughput_per_s": 24660000, "fixed_throughput_per_s": 23750000, "fixed_vs_baseline_pct": -3.7, "baseline_worst_max_ns": 16600, "fixed_worst_max_ns": 48700},
+      {"name": "claim", "samples": 8192, "baseline_p50_ns": 100, "fixed_p50_ns": 100, "baseline_p99_ns": 300, "fixed_p99_ns": 400, "baseline_throughput_per_s": 6954000, "fixed_throughput_per_s": 6385000, "fixed_vs_baseline_pct": -8.2, "baseline_worst_max_ns": 13100, "fixed_worst_max_ns": 22000},
+      {"name": "try_commit_call", "samples": 8192, "baseline_p50_ns": 100, "fixed_p50_ns": 100, "baseline_p99_ns": 300, "fixed_p99_ns": 300, "baseline_throughput_per_s": 6409000, "fixed_throughput_per_s": 6253000, "fixed_vs_baseline_pct": -2.4, "baseline_worst_max_ns": 13000, "fixed_worst_max_ns": 39900},
+      {"name": "concurrent_diagnostic_and_precheck_reject", "samples": 200000, "baseline_p50_ns": 0, "fixed_p50_ns": 100, "baseline_p99_ns": 100, "fixed_p99_ns": 300, "baseline_throughput_per_s": 11220000, "fixed_throughput_per_s": 8322000, "fixed_vs_baseline_pct": -25.8, "baseline_worst_max_ns": 22700, "fixed_worst_max_ns": 249500},
+      {"name": "concurrent_diagnostic_reason_query", "samples": 200000, "baseline_p50_ns": 100, "fixed_p50_ns": 0, "baseline_p99_ns": 100, "fixed_p99_ns": 1600, "baseline_throughput_per_s": 11220000, "fixed_throughput_per_s": 8322000, "fixed_vs_baseline_pct": -25.8, "baseline_worst_max_ns": 28500, "fixed_worst_max_ns": 299400},
+      {"name": "concurrent_claim", "samples": 4096, "baseline_p50_ns": 100, "fixed_p50_ns": 100, "baseline_p99_ns": 500, "fixed_p99_ns": 400, "baseline_throughput_per_s": 385800, "fixed_throughput_per_s": 401900, "fixed_vs_baseline_pct": 4.2, "baseline_worst_max_ns": 39500, "fixed_worst_max_ns": 14700},
+      {"name": "concurrent_try_commit_call", "samples": 4096, "baseline_p50_ns": 100, "fixed_p50_ns": 100, "baseline_p99_ns": 300, "fixed_p99_ns": 300, "baseline_throughput_per_s": 385800, "fixed_throughput_per_s": 401900, "fixed_vs_baseline_pct": 4.2, "baseline_worst_max_ns": 8300, "fixed_worst_max_ns": 2500},
+      {"name": "concurrent_diagnostic_during_commit", "samples": 200000, "baseline_p50_ns": 0, "fixed_p50_ns": 0, "baseline_p99_ns": 100, "fixed_p99_ns": 100, "baseline_throughput_per_s": 18840000, "fixed_throughput_per_s": 19620000, "fixed_vs_baseline_pct": 4.1, "baseline_worst_max_ns": 199700, "fixed_worst_max_ns": 36700}
+    ],
+    "full_chain_smoke": {
+      "demo_bench_fixed": {"core_step_p50_us": 0.5, "journaled_order_p50_us": 982.3, "flush_total_p50_us": 641.3, "gate_update_p50_us": 0.7, "gate_enqueue_p50_us": 0.7, "gate_claim_p50_us": 0.2, "gate_commit_p50_us": 0.1},
+      "demo_bench_baseline_same_session": {"core_step_p50_us": 0.5, "journaled_order_p50_us": 980.1, "flush_total_p50_us": 640.7, "gate_update_p50_us": 0.8, "gate_enqueue_p50_us": 0.8, "gate_claim_p50_us": 0.2, "gate_commit_p50_us": 0.2},
+      "stress_512_baseline": {"elapsed_s": 2.95395, "failures": 0, "order_p50_us": 988.9, "order_p99_us": 1562.8},
+      "stress_512_fixed_3_rounds_failures": 0
+    }
+  },
+  "ci": {
+    "source_fix_commit_run": "https://github.com/wangwangscodeheart/HFT-Market-Making-Execution-Infrastructure/actions/runs/49819454485",
+    "source_fix_commit_jobs": {"windows-msvc": "PASS", "linux-tsan-gate": "PASS"},
+    "final_delivery_commit_ci": "verified after documentation commit push; recorded in annotated tag project03-v0.9.2-hardened message and final delivery summary"
+  },
+  "historical_data_preserved": [
+    "project03/docs/PERFORMANCE.md",
+    "project03/docs/PERFORMANCE_STABILITY_REPORT.md",
+    "project03/docs/acceptance/2026-12-15-performance-stability-evidence.json",
+    "project03/docs/acceptance/2026-12-15-final-evidence.json"
+  ],
+  "raw_logs_local_only": "project03/evidence-local/2026-12-16-concurrency-hardening/ (gitignored)"
+}

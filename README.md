@@ -3,6 +3,8 @@
 **HFT Market Making & Execution Infrastructure（PROJECT 03）**
 
 > **V0.9 当前交付：LocalSim 模拟交易系统。** 本项目是 C++20 买方执行层模拟交易系统，**不是**生产实盘系统：未接入 CTP SDK，不支持真实账户登录、真实行情与真实报单/撤单；生产 `JournaledDispatchGate` 在没有有效 `RecoveryCertificate` 时保持永久关闭。
+>
+> **V0.9.2 封板后并发正确性补丁已封板（FINAL PATCH PASS — PROJECT 03 SEALED，限定补丁范围）**：同步 `JournaledDispatchGate` 共享诊断状态，新增并发边界测试与 Linux TSan 门禁（基线复现数据竞争、修复后 clean）；历史标签与历史性能数据保持不变。
 
 ## 项目简介
 
@@ -30,8 +32,9 @@ PROJECT 03 实现了一套可确定性重放、可持久化、可故障恢复的
 | Journal Replay | 1,174/1,174 成功 |
 | 非预期业务失败 | 0 |
 | 资源稳定性 | 句柄恒定，无持续内存增长 |
-| 全量自动化测试 | Debug / Release / ASan 各 763/763 PASS |
-| GitHub Actions | PASS |
+| 全量自动化测试（V0.9.2 补丁后） | Debug / Release / ASan 各 771/771 PASS |
+| 并发诊断专项（V0.9.2） | `last_reason_` 同步修复；Linux TSan 基线 red / 修复 green；并发探针 20/20 PASS |
+| GitHub Actions | PASS（Windows MSVC + Linux TSan Gate） |
 
 - Benchmark 数据为受控 Release 环境下的跨轮中位数。
 - CoreLoop 数据仅代表空状态纯内存路径。
@@ -41,6 +44,7 @@ PROJECT 03 实现了一套可确定性重放、可持久化、可故障恢复的
 
 ## V0.9 当前交付状态
 
+- **V0.9.2 补丁（2026-12-16）：Post-Freeze Concurrency Correctness Hardening — FINAL PATCH PASS — PROJECT 03 SEALED（补丁范围）。** 修复 `JournaledDispatchGate::enqueue_production()` 与 `enqueue_simulation()` 前置拒绝分支未持 `mutex_` 写 `last_reason_` 的数据竞争；完整入队路径统一在同一 `mutex_` 临界区；`LocalAdapterSession::ingress_snapshot()` 显式要求 owner 线程。生产 fail-closed、Kill/Claim/Commit、Durable/ACK、Evidence Fence 与代际契约未改变。新增并发测试、Linux TSan 专项 CI（基线 `5fcc3a2` 复现竞争，修复后 clean）、完整验证 771/771 PASS（Debug/Release/ASan）；性能影响与证据见 [CONCURRENCY_HARDENING_REPORT.md](project03/docs/CONCURRENCY_HARDENING_REPORT.md) 与 [2026-12-16-concurrency-hardening-evidence.json](project03/docs/acceptance/2026-12-16-concurrency-hardening-evidence.json)。历史性能基线与 2026-12-15 性能稳定性证据未被覆盖。
 - **状态：V0.9 模拟交易系统，整体 CONDITIONAL PASS（条件性通过）。**
 - 性能稳定性专项在受控 Release 条件下通过（详见上方「核心性能与可靠性成果」及性能报告）。
 - 此前验收记录中较慢的单次测量（CoreLoop P50 3.1µs、Journaled Order P50 4.9ms、Flush P50 1.9ms）在相同源码与 Release 配置下**未复现**；受控实验表明其与外部 CPU/磁盘竞争及调度条件一致，而非正式业务源码回归；精确原因因缺失当时测量证据标记为未确认。
@@ -93,7 +97,7 @@ flowchart TD
 - **Coordinator / Worker**：有界 Admission Queue；`Input Durable/ACK → step → Decision Durable` 线性化；Worker 失活/故障时 fail-closed。
 - **Crash Recovery / Replay**：只读前缀扫描；从 Journal 内 Recovery Marker 的 Config/Anchor 重建隔离 `CoreLoop`；逐事件比较 `StepResult`/StateDigest；支持真实子进程终止后的跨进程恢复验证。
 - **Reconciliation**：受控 `FakeSource` 外部证据；纯判定 `Candidate`，不能作为发送授权或伪造生产信任。
-- **Fail-Closed Dispatch Gate**：`JournaledDispatchGate` 单 mutex 串行化 Claim/Commit/Kill；固定 64 槽；生产 endpoint 无有效 `RecoveryCertificate` 时永久关闭。
+- **Fail-Closed Dispatch Gate**：`JournaledDispatchGate` 单 mutex 串行化 Enqueue/Claim/Commit/Kill 与共享诊断状态；固定 64 槽；生产 endpoint 无有效 `RecoveryCertificate` 时永久关闭。
 - **LocalSim 闭环**：模拟对手方、Journal 化订单/撤单/成交回报、Replay 校验；绑定 `p03.localsim.v1` profile/session，不能触达真实 CTP。
 - **Demo / Benchmark / Stress / Soak / Diagnostics**：可运行 `p03_r4_localsim_demo`、`--bench`、`--stress N`、`--soak N`；只读诊断探针位于 `project03/diagnostics/`。
 
@@ -280,8 +284,8 @@ MSVC ASan（RelWithDebInfo）构建与运行方法见 `project03/docs/TESTING.md
 ## 自动化测试与 GitHub Actions
 
 - CTest 注册名来自 `tests/*_tests.cpp` 中实际 `TEST_CASE(...)` 声明；另含独立生命周期/Worker 失败 fail-stop 与跨进程崩溃探针。
-- 当前基线：Debug 763/763 PASS、Release 763/763 PASS、MSVC ASan 763/763 PASS；`/W4 /WX` 零编译告警；ASan 无标记。
-- GitHub Actions 工作流位于 `.github/workflows/ci.yml`：在 `windows-2022`（VS 2022 基线）执行 Debug 配置/构建/CTest、Release 配置/构建/CTest，并运行 Release Demo。
+- 当前基线（V0.9.2 补丁后）：Debug 771/771 PASS、Release 771/771 PASS、MSVC ASan 771/771 PASS；`/W4 /WX` 零编译告警；ASan 无标记。历史 V0.9 的 763/763 记录保留在对应报告与证据中。
+- GitHub Actions 工作流位于 `.github/workflows/ci.yml`：在 `windows-2022`（VS 2022 基线）执行 Debug 配置/构建/CTest、Release 配置/构建/CTest，并运行 Release Demo；另含 `linux-tsan-gate` 专项作业，使用真实 ThreadSanitizer 对 `JournaledDispatchGate` 并发探针执行基线 red / 修复 green 验证（仅覆盖 Gate 最小源码集；完整 Windows-only 工程的 TSan 未验证）。
 - 证据与命令：`project03/docs/TESTING.md`；精简机器可读验收证据见 [performance-stability-evidence.json](project03/docs/acceptance/2026-12-15-performance-stability-evidence.json)。
 
 ## 正式文档入口
@@ -295,6 +299,8 @@ MSVC ASan（RelWithDebInfo）构建与运行方法见 `project03/docs/TESTING.md
 | `project03/docs/DISPATCH_GATE.md` | Fail-Closed 门禁、Kill/Claim/Commit 与授权边界 |
 | [PERFORMANCE.md](project03/docs/PERFORMANCE.md) | 历史与当前性能基线、测量口径与波动说明 |
 | [PERFORMANCE_STABILITY_REPORT.md](project03/docs/PERFORMANCE_STABILITY_REPORT.md) | 本轮性能稳定性专项完整报告（根因、对照实验、持续运行） |
+| [CONCURRENCY_HARDENING_REPORT.md](project03/docs/CONCURRENCY_HARDENING_REPORT.md) | V0.9.2 封板后并发正确性补丁报告（缺陷复现、契约、修复、专项测试、TSan 与性能影响） |
+| [2026-12-16-concurrency-hardening-evidence.json](project03/docs/acceptance/2026-12-16-concurrency-hardening-evidence.json) | V0.9.2 并发正确性补丁精简机器可读验收证据 |
 | `project03/docs/TESTING.md` | 构建配置、测试矩阵、ASan 与证据采集 |
 | `project03/docs/LIMITATIONS.md` | 能力边界与剩余限制 |
 | `project03/docs/DELIVERY_REPORT.md` | V0.9 交付结论与范围 |
@@ -309,10 +315,10 @@ MSVC ASan（RelWithDebInfo）构建与运行方法见 `project03/docs/TESTING.md
 - **未接入真实 CTP / 无实盘能力**：无 CTP SDK、无 `TraderAPI`/`MdAPI`、无真实账户登录/行情/报单/撤单；`SdkUnavailable` 保留。
 - **无生产可信 `RecoveryCertificate` / 无真实外部对账**：生产 Dispatch Gate 永久关闭；`Candidate`、FakeSource 与布尔标志不能打开生产 endpoint；真实外部账户/订单/成交/持仓/资金对账未实现。
 - **无物理掉电安全证明**：进程终止测试不等于掉电/撕裂写存储保证。
-- **无 TSan / 生产级长期 Soak / 生产 SLA / 硬实时保证**：30 分钟受控持续运行测试仅证明短中期受控稳定性，不等于生产级长期 Soak（60 分钟延长未执行）；Windows 非实时调度、定时器量化与存储 I/O 尾延迟不作硬实时承诺。
+- **无完整工程 TSan / 生产级长期 Soak / 生产 SLA / 硬实时保证**：V0.9.2 已通过 Linux CI 对 `JournaledDispatchGate` 最小源码集执行真实 ThreadSanitizer（基线 red / 修复 green），但完整 Windows-only 工程（Win32 Journal File I/O 等）未在 TSan 下验证；30 分钟受控持续运行测试仅证明短中期受控稳定性，不等于生产级长期 Soak（60 分钟延长未执行）；Windows 非实时调度、定时器量化与存储 I/O 尾延迟不作硬实时承诺。
 - **`EmergencyCancel` 特殊路径未实现**（ADR008）：撤单同样在 Gate 内处理，Kill 后阻断。
 - **Gate/LocalSim 固定容量**：Gate 固定 64 槽；持续运行需按批次切换 Runtime/Journal 生命周期，不能无界累积。
 - **CoreLoop 状态成本**：每步复制/校验全状态并按状态规模分配内存；63 单状态实测约 44–69µs/步、771–1,149 次分配/步（空状态 14 次），非零成本；上限受 `CapacityLimits` 约束。
 - **等待回退与定时器量化**：Coordinator 等待采用 2ms yield + 1ms sleep 回退；高 CPU 过载时 `sleep_for(1ms)` 对齐 Windows ~15.6ms 定时器量化，会放大延迟；本轮未修改同步/持久化语义。
 - **Benchmark 口径边界**：`--bench` 为同步闭环模型，无 open-loop 排队/coordinated omission 校正；P99.9 在 n=1024 下仅由 1–2 个尾部样本决定，只作观测；纯内存 0.5µs 仅代表空状态。
-- **V0.9 不是生产实盘系统**；真实 CTP、受信身份、有效证书、真实对账、TSan/掉电/Soak/SLA 属于 V1.0/R5 范围，详见 `project03/docs/ROADMAP.md`。
+- **V0.9 不是生产实盘系统**；真实 CTP、受信身份、有效证书、真实对账、完整工程 TSan/掉电/Soak/SLA 属于 V1.0/R5 范围，详见 `project03/docs/ROADMAP.md`。

@@ -32,3 +32,10 @@ All of `enqueue`, `claim`, `commit`, `Kill` are linearized under one mutex:
 ## Capacity
 
 - Fixed 64-slot gate; no new threads; no unbounded containers; OOM cannot produce a successful `Candidate`/gate authorization.
+
+## Diagnostic synchronization and snapshot contract
+
+- `enqueue_production()` and the complete `enqueue_simulation()` path (validation, identity, duplicate, capacity, slot insertion, diagnostic update) execute under the same single `mutex_` critical section as `update_evidence`, `claim`, `try_commit_call`, `call_returned`, `mark_call_unknown`, `abort_before_call` and `kill`.
+- `last_reason_` is shared diagnostic state synchronized by the same `mutex_`; it is not an atomic/reporting side channel. Under concurrent calls, `last_reason()` may be overwritten by another operation and is not guaranteed to equal the `JournaledGateDecision.reason` of a particular caller. `JournaledGateDecision.reason` is the per-call result; `last_reason()` returns the latest synchronized diagnostic write.
+- The Gate linearization point for every public operation is its `mutex_` critical section. Concurrent const queries (`snapshot`, `permit`, `kill_active`, `last_reason`) observe a consistent value at their own lock acquisition.
+- `config_` is immutable after construction; reject priority (endpoint/shape/profile/session before kill/fault/open checks) is unchanged by synchronization.
