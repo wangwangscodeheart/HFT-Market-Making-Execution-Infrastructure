@@ -281,6 +281,17 @@ TEST_CASE(ADAPTER_finish_is_idempotent_and_destructor_releases_core_lease){
     LocalAdapterSession replacement(core,{c.peer});const auto& query=replacement.finish();CHECK(query.snapshot);CHECK(query.snapshot->orders.empty());
 }
 
+TEST_CASE(ADAPTER_ingress_snapshot_requires_owner_while_gate_snapshot_is_shared_safe){
+    const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
+    LocalAdapterSession session(core,{c.peer});
+    auto foreign_ingress=std::async(std::launch::async,[&]{
+        try{(void)session.ingress_snapshot();}catch(const std::logic_error&){return true;}return false;});
+    CHECK(foreign_ingress.get());
+    auto foreign_gate=std::async(std::launch::async,[&]{return session.gate_snapshot().heartbeat_enabled;});
+    CHECK(foreign_gate.get());
+    const auto ingress=session.ingress_snapshot();CHECK_EQ(ingress.expected_sequence,1U);CHECK(!ingress.first_fault);
+    session.finish();
+}
 TEST_CASE(ADAPTER_ingress_normal_sequence_is_contiguous_through_checked_receive){
     const auto c=example::quote_runner_config();CoreLoop core(c.core);CHECK_EQ(core.step(ReferenceMark{500},0).error,Error::None);
     LocalAdapterSession session(core,{c.peer});

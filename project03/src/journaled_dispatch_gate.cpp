@@ -108,6 +108,7 @@ JournaledDispatchGate::JournaledDispatchGate(JournaledGateConfig config)
 
 JournaledGateDecision JournaledDispatchGate::enqueue_production(
     const DispatchAuthorizationFact&) {
+    std::lock_guard lock(mutex_);
     last_reason_ = JournaledGateReason::ProductionCertificateUnavailable;
     return JournaledGateDecision{Error::Blocked,
                                  JournaledGateReason::ProductionCertificateUnavailable,
@@ -116,6 +117,7 @@ JournaledGateDecision JournaledDispatchGate::enqueue_production(
 
 JournaledGateDecision JournaledDispatchGate::enqueue_simulation(
     const SimulationDispatchAuthorization& simulation) {
+    std::lock_guard lock(mutex_);
     if (config_.endpoint != DispatchEndpointKind::LocalSimulation) {
         last_reason_ = JournaledGateReason::WrongEnvironment;
         return JournaledGateDecision{Error::Blocked, JournaledGateReason::WrongEnvironment,
@@ -132,7 +134,6 @@ JournaledGateDecision JournaledDispatchGate::enqueue_simulation(
         return JournaledGateDecision{Error::Blocked, JournaledGateReason::WrongEnvironment,
                                      std::nullopt};
     }
-    std::lock_guard lock(mutex_);
     if (kill_active_) {
         last_reason_ = JournaledGateReason::KillActive;
         return {Error::Halted, JournaledGateReason::KillActive, std::nullopt};

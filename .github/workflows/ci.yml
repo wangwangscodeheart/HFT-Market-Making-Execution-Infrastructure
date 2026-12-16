@@ -56,3 +56,52 @@ jobs:
       - name: Run Demo (Release)
         working-directory: project03
         run: .\build-rel\Release\p03_r4_localsim_demo.exe --journal "$env:RUNNER_TEMP\ci-demo.journal"
+
+  linux-tsan-gate:
+    # Dedicated minimal ThreadSanitizer verification for JournaledDispatchGate.
+    # The full project is Windows/MSVC-only (Win32 journal file I/O); this job
+    # compiles only the gate translation unit, type definitions and the focused
+    # concurrency probe so the real TSan runtime executes on Linux.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TSAN_OPTIONS: halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure TSan runtime
+        run: sudo sysctl vm.mmap_rnd_bits=28 || true
+
+      - name: Reproduce baseline data race under TSan
+        run: |
+          mkdir -p /tmp/p03-tsan
+          git show 5fcc3a24a0a92196cf1a491e2fb3db68d3b6faf7:project03/src/journaled_dispatch_gate.cpp > /tmp/p03-tsan/journaled_dispatch_gate_baseline.cpp
+          g++ -std=c++20 -O1 -g -fsanitize=thread -fno-omit-frame-pointer -pthread \
+            -Iproject03/include \
+            project03/tests/r4_gate_tsan_probe.cpp \
+            /tmp/p03-tsan/journaled_dispatch_gate_baseline.cpp \
+            project03/src/types.cpp \
+            -o /tmp/p03-tsan/probe_baseline
+          set +e
+          /tmp/p03-tsan/probe_baseline > /tmp/p03-tsan/baseline.out 2>&1
+          status=$?
+          set -e
+          cat /tmp/p03-tsan/baseline.out
+          if [ "$status" -eq 0 ]; then
+            echo "ERROR: baseline TSan probe did not report a data race"
+            exit 1
+          fi
+          grep -q "WARNING: ThreadSanitizer: data race" /tmp/p03-tsan/baseline.out
+          echo "baseline race reproduced (exit=$status)"
+
+      - name: Verify fixed gate is TSan clean
+        run: |
+          g++ -std=c++20 -O1 -g -fsanitize=thread -fno-omit-frame-pointer -pthread \
+            -Iproject03/include \
+            project03/tests/r4_gate_tsan_probe.cpp \
+            project03/src/journaled_dispatch_gate.cpp \
+            project03/src/types.cpp \
+            -o /tmp/p03-tsan/probe_fixed
+          /tmp/p03-tsan/probe_fixed

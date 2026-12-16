@@ -112,6 +112,7 @@ std::size_t LocalAdapterSession::retained_reports() const {
     require_owner();return retained_?retained_->reply.reports.size()-report_index_:0;
 }
 LocalIngressSnapshot LocalAdapterSession::ingress_snapshot() const {
+    require_owner();
     auto result=ingress_.snapshot();
     result.last_assigned_sequence=last_assigned_sequence_.load();
     result.first_undelivered_sequence=first_undelivered_sequence_.load();
